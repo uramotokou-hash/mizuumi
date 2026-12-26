@@ -76,7 +76,7 @@ header button{padding:6px 15px;background:#fffaf0cc}
 <div id="guest"></div>
 <div class="water">
  <p id="msg" aria-live="polite"></p><p id="sub"></p>
- <div id="leadBox"><label for="lead1">はじまり</label><select id="lead1"></select><label for="vm1">声<span class="wide">のガイド</span></label><select id="vm1"><option value="dev">声あり</option><option value="mine">先生の声（録音）</option><option value="off">声なし・音楽だけ</option></select></div>
+ <div id="leadBox"><label for="lead1">授業の</label><select id="lead1"></select><span>に はじまる</span></div>
  <div class="acts"><button id="on">朝のじゅんび（音をオン）</button><button id="go">いますぐ はじめる</button><button id="skip" class="quiet">この回は とばす</button><button id="stop" class="quiet" hidden>やめる</button><button id="done" hidden>時計に もどる</button></div>
 </div>
 </main>
@@ -98,7 +98,6 @@ h3{font-size:18px;font-weight:900;margin:14px 0 4px}
 .note{margin:4px 0 10px;font-size:14px}
 .row{display:grid;grid-template-columns:24px minmax(0,1fr) 124px 14px 124px 40px;gap:6px;align-items:center;margin-bottom:6px}
 .row button{padding:0}.row input[type=time]{padding:4px 6px}
-#recs{list-style:none;margin:0;padding:0}#recs h3{margin-top:20px}#recs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #cfe0da}#recs span{flex:1 1 250px;font-weight:700;font-size:18px}#recs .live{background:var(--coral);color:#fff}#recs label{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;padding:8px 18px;background:#d7ebe6;font-weight:700;cursor:pointer;position:relative}#recs input{position:absolute;inset:0;opacity:0}#recs label:focus-within{outline:3px solid var(--coral)}
 input[type=text],input[type=time],input[type=number],select{min-height:44px;border:2px solid #9cc4bd;border-radius:12px;background:#fff;padding:4px 10px;width:100%}
 input[type=checkbox]{width:24px;height:24px;accent-color:#1d6a70;margin:0}
 input[type=range]{width:100%;height:44px;accent-color:#1d6a70}
@@ -129,24 +128,20 @@ input[type=range]{width:100%;height:44px;accent-color:#1d6a70}
 <label class="f" for="lead">始まる時間<select id="lead"></select></label>
 <label class="f" for="dur">続ける長さ<select id="dur"><option value="0">授業が始まるまで</option><option value="30">30秒</option><option value="60">1分</option><option value="120">2分</option><option value="180">3分</option><option value="300">5分</option></select></label>
 <label class="f" for="menu">内容<select id="menu"></select></label><p class="note">「音さがし」の間は、まわりの音が聞こえるように音楽を止めます。</p>
-<label class="f" for="kana">呼びかけの文字<select id="kana"><option value="ruby">漢字＋ふりがな</option><option value="kana">ひらがな</option></select></label>
-<label class="f" for="vm">声のガイド<select id="vm"><option value="dev">声あり（端末の読み上げ）</option><option value="mine">先生の声（録音）</option><option value="off">声なし・音楽だけ</option></select></label><button id="bRec">先生の声を録音する</button>
-<label class="f" for="vs">声の速さ<select id="vs"><option value="0.72">とてもゆっくり</option><option value="0.82">ゆっくり</option><option value="0.95">ふつう</option></select></label>
+<label class="f" for="kana">画面の言葉<select id="kana"><option value="ruby">漢字＋ふりがな</option><option value="kana">ひらがな</option></select></label>
 <label class="f" for="music">流す音楽<select id="music"><option value="box">オルゴール</option><option value="harp">水べのハープ</option><option value="pad">空のひびき（ゆったり）</option><option value="wave">波の音</option><option value="none">流さない</option></select></label>
 <label class="f" for="vol">音の大きさ<input type="range" id="vol" min="0" max="1" step=".05"></label>
-<button id="try">音楽と声をためす</button> <p class="note" id="vnote" role="status"></p>
+<button id="try">音楽をためす</button> <p class="note" id="vnote" role="status"></p>
 <h3>ずかん</h3><button id="rst">ずかんを最初にもどす</button>
 <p class="note">設定とずかんは、この端末のブラウザだけに保存されます。名前などの個人情報は使いません。設定を開いている間は、自動では始まりません。</p></section>
 </div></div></dialog>
 
-<dialog id="rec" aria-labelledby="rt"><div class="head"><h2 id="rt">先生の声を録音</h2><button data-x>とじる</button></div><div class="in"><p class="note">いつもの話し方で、小さめの声でゆっくり読むと落ち着いた感じになります。まずは「はじめと終わり」と「ゆっくり呼吸」だけでも使えます。録音していない言葉は文字だけ出ます。録音はこの端末のブラウザだけに保存され、送信されません。</p><p class="note" id="rmsg" role="status"></p><ul id="recs"></ul></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),R=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- 保存 ---------- */
-const KEY='mizuumi-v1',DEF={rows:[['1時間目','08:45','09:30'],['2時間目','09:40','10:25'],['3時間目','10:45','11:30'],['4時間目','11:40','12:25'],['5時間目','13:50','14:35'],['6時間目','14:45','15:30']].map(([n,t,e])=>({n,t,e,on:true})),sample:true,days:[1,2,3,4,5],off:0,lead:60,dur:0,menu:'auto',skip:[],vt:'airy',vs:'0.82',kana:'ruby',vm:'dev',music:'box',vol:.7,book:{},runs:0};
-let S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.len&&!o.lead)o.lead=o.len;if(o.wave===false&&!o.music)o.music='none';delete o.len;delete o.wave;if(o.voice===false&&!o.vm)o.vm='off';delete o.voice;S={...DEF,...o}}catch{}
-if(S.vm==='soft')S.vm='dev';
+const KEY='mizuumi-v1',DEF={rows:[['1時間目','08:45','09:30'],['2時間目','09:40','10:25'],['3時間目','10:45','11:30'],['4時間目','11:40','12:25'],['5時間目','13:50','14:35'],['6時間目','14:45','15:30']].map(([n,t,e])=>({n,t,e,on:true})),sample:true,days:[1,2,3,4,5],off:0,lead:60,dur:0,menu:'auto',skip:[],kana:'ruby',music:'box',vol:.7,book:{},runs:0};
+let S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.len&&!o.lead)o.lead=o.len;if(o.wave===false&&!o.music)o.music='none';delete o.len;delete o.wave;for(const k of['voice','vm','vt','vs'])delete o[k];S={...DEF,...o}}catch{}
 const plus=(t,m)=>{if(!t)return'';const[a,b]=t.split(':'),x=Math.min(1439,Math.max(0,+a*60+ +b+m));return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')},gap=(a,b)=>{const f=t=>+t.slice(0,2)*60+ +t.slice(3);return a&&b?f(b)-f(a):45};
 S.rows=S.rows.map(r=>({...r,e:r.e||plus(r.t,45)}));
 const LEAD=[[30,'30秒','{30秒|さんじゅうびょう}'],[60,'1分','{1分|いっぷん}'],[90,'1分30秒','{1分|いっぷん}{30秒|さんじゅうびょう}'],[120,'2分','{2分|にふん}'],[180,'3分','{3分|さんぷん}'],[240,'4分','{4分|よんぷん}'],[300,'5分','{5分|ごふん}'],[600,'10分','{10分|じゅっぷん}']];
@@ -305,10 +300,8 @@ function unlock(){
   const b=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*7}
   for(let i=0,m=ac.sampleRate>>1;i<m;i++){const f=i/m;d[i]=d[i]*f+d[d.length-m+i]*(1-f)}
   const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=3.5;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;nz=ac.createGain();nz.gain.value=0;s.connect(lp).connect(nz).connect(mst);s.start();musicInit();
-  /* iPadなどで後から自動で話せるよう、最初のタップで音声も起こす */
-  if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
  }catch{ac=null}
- ac?.resume?.();wakeUp();decodeAll();$('on').hidden=!!ac;
+ ac?.resume?.();wakeUp();$('on').hidden=!!ac;
 }
 function bell(f=523){if(!ac)return;[[1,.32,5],[2.01,.12,3.4],[2.99,.06,2]].forEach(([m,g,t])=>{const o=ac.createOscillator(),a=ac.createGain(),c=ac.currentTime;o.frequency.value=f*m;a.gain.setValueAtTime(0,c);a.gain.linearRampToValueAtTime(g,c+.02);a.gain.exponentialRampToValueAtTime(.0004,c+t);o.connect(a).connect(mst);o.start();o.stop(c+t)})}
 /* 音楽はその場で合成するオリジナル。1小節5秒、4つの和音をくり返す */
@@ -331,26 +324,6 @@ function music(){
   if(k==='pad')note(c[4]+12,t+2.5,'sine',.05,1.2,5,3000);
   bar++;barAt+=5}
 }
-/* 声：やさしい声（Claudeの声）→ 使えない場所では端末の声。先生の声は録音を再生 */
-let softOff=0,tts=null,said=0,spk=0,src=null;window.claude?.use?.('tts').then(t=>{tts=t;t?.onState?.(({state})=>spk=state==='speaking'?Infinity:0)}).catch(()=>{});
-const RANK=[/natural|nanami|enhanced|premium|拡張|プレミアム/i,/google/i,/o-?ren|kyoko/i],jaVoice=()=>{const v=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja/i.test(v.lang)),k=x=>{const i=RANK.findIndex(q=>q.test(x.name));return i<0?9:i};return v.sort((a,b)=>k(a)-k(b))[0]};
-function hush(){said++;window.speechSynthesis?.cancel();try{tts?.stop?.()?.catch?.(()=>{})}catch{}try{src?.stop()}catch{}src=null;spk=0}
-function devSay(s){if(!('speechSynthesis'in window))return;const v=jaVoice();plain(s).split(/(?<=[。、])/).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='ja-JP';if(v)u.voice=v;u.rate=+S.vs;u.pitch=.96;u.volume=S.vol;speechSynthesis.speak(u)})}
-function say(s,how=S.vm){
- if(how==='off'||!ac)return;
- if(how==='mine'){hush();const b=bufs[plain(s)];if(b)playBuf(b);return}
- if(how==='soft'&&tts&&Date.now()>softOff){window.speechSynthesis?.cancel();try{src?.stop()}catch{}const id=++said,t0=Date.now();
-  return tts.speak(plain(s),{voice:S.vt,rate:+S.vs}).then(()=>'ok',e=>{const c=String(e?.code||e?.name||'error');if(id!==said)return'replaced';if(Date.now()-t0<4000&&c!=='viewer_stopped'){softOff=Date.now()+180000;devSay(s)}return c})}
- hush();devSay(s)}
-/* 録音の保存（この端末の中だけ） */
-const bufs={},blobs={};let idb;
-const store=(m,f)=>new Promise((ok,no)=>{const go=()=>{const q=f(idb.transaction('v',m).objectStore('v'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)};if(idb)return go();const o=indexedDB.open('mizuumi-voice',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>{idb=o.result;go()};o.onerror=()=>no(o.error)});
-const loaded=(async()=>{try{const k=await store('readonly',o=>o.getAllKeys());for(const x of k)blobs[x]=await store('readonly',o=>o.get(x))}catch{}})();
-async function decode(k){if(!ac||!blobs[k])return;try{const b=await ac.decodeAudioData(await blobs[k].arrayBuffer()),d=b.getChannelData(0);let i=0,pk=0;while(i<d.length&&Math.abs(d[i])<.015)i++;for(let j=0;j<d.length;j+=3)pk=Math.max(pk,Math.abs(d[j]));bufs[k]={b,at:Math.max(0,i/b.sampleRate-.12),g:Math.min(6,.75/(pk||1))};return true}catch{return false}}
-const decodeAll=()=>loaded.then(()=>Promise.all(Object.keys(blobs).filter(k=>!bufs[k]).map(decode)));
-function playBuf(x){src=ac.createBufferSource();const a=ac.createGain();a.gain.value=x.g;src.buffer=x.b;src.connect(a).connect(mst);spk=Date.now()+(x.b.duration-x.at)*1000;src.start(0,x.at)}
-const talking=()=>spk>Date.now()||window.speechSynthesis?.speaking;
-
 /* ---------- 呼びかけの台本 ---------- 1まわり10秒：[秒, ことば] */
 /* 各メニュー：名前 n、こんな日に w、説明 d、絵 g、せりふ m（1まわり10秒：[秒, ことば]）、b=呼吸のことばを太陽に出す、t=はじめの案内 */
 const ln='fill="none" stroke="#123a40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"';
@@ -385,14 +358,13 @@ arigato:{n:'ありがとう さがし',w:'一日のおわりに',d:'小さなう
 };
 const MENUS=Object.keys(MENU),MID=Object.fromEntries(MENUS.map(k=>[k,MENU[k].m]));
 const edge=len=>len<60?[8,12]:[14,16];
-/* 4列目 true は文字だけ（長いときに声がしつこくならないように） */
 function script(menu,len,auto){
  const[m0,m1]=edge(len),n=(len-m0-m1)/10,c=[[0,auto?`あと ${LEAD.find(l=>l[0]===S.lead)[2]}で {授業|じゅぎょう}です。`:'しずかな {時間|じかん}を はじめましょう。']];
- if(len<60)c.push([3.8,'{目|め}を とじて、 らくに すわりましょう。']);
- else c.push([4.5,'せなかを そっと のばして、 らくに すわりましょう。'],[8.5,MENU[menu].t||'{目|め}を とじてみましょう。 {下|した}を {見|み}ていても いいですよ。']);
- for(let i=0;i<n;i++){const L=MID[menu].length;if(MENU[menu].b||i<L||i%2===0)MID[menu][i%L].forEach(([t,s])=>c.push([m0+i*10+t,s,,i>=L&&i%6>0]))}
+ if(len<60)c.push([3.8,'{力|ちから}を ぬいて、 らくに すわりましょう。']);
+ else c.push([4.5,'せなかを そっと のばして、 らくに すわりましょう。'],[8.5,MENU[menu].t||'がめんを ぼんやり {見|み}ましょう。 {目|め}を とじても いいですよ。']);
+ for(let i=0;i<n;i++){const L=MID[menu].length;if(MENU[menu].b||i<L||i%2===0)MID[menu][i%L].forEach(([t,s])=>c.push([m0+i*10+t,s]))}
  c.push([len-m1,'いつもの いきに もどしましょう。']);if(len>=60)c.push([len-11.5,'みずうみに、 だれか {来|き}たみたい。']);
- c.push([len-7,'ゆっくり、 {目|め}を あけましょう。','show'],[len,auto&&len===S.lead?'さあ、 {授業|じゅぎょう}を はじめましょう。':'しずかな {時間|じかん}は おわりです。','end']);
+ c.push([len-7,'ゆっくり、 {顔|かお}を あげましょう。','show'],[len,auto&&len===S.lead?'さあ、 {授業|じゅぎょう}を はじめましょう。':'しずかな {時間|じかん}は おわりです。','end']);
  return c}
 
 /* ---------- 進行 ---------- */
@@ -411,7 +383,7 @@ function finish(){
  $('stop').hidden=true;$('done').hidden=false;
  $('sub').textContent=`${ses.neu?'はじめて来た':'また来てくれた'}「${a.n}」　${a.d.replace(/ /g,'')}`;
 }
-function stopSes(){ses=null;lastUI='';hush();document.body.classList.remove('sess');$('guest').className='';$('word').textContent='';$('stop').hidden=$('done').hidden=true;$('go').hidden=false;$('on').hidden=!!ac}
+function stopSes(){ses=null;lastUI='';document.body.classList.remove('sess');$('guest').className='';$('word').textContent='';$('stop').hidden=$('done').hidden=true;$('go').hidden=false;$('on').hidden=!!ac}
 const at=(t,d)=>{const[h,m]=t.split(':');return new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h,+m).getTime()};
 function current(n){const d=new Date(n);return S.days.includes(d.getDay())&&S.rows.find(r=>r.on&&r.t&&r.e&&at(r.t,d)<=n&&n<at(r.e,d))||null}
 function upcoming(n){const d=new Date(n);if(!S.days.includes(d.getDay()))return null;return S.rows.filter(r=>r.on&&r.t).map(r=>({n:r.n,t:r.t,e:r.e,at:at(r.t,d),end:r.e?at(r.e,d):0})).filter(r=>r.at>n&&!skipped.has(r.at)).sort((a,b)=>a.at-b.at)[0]||null}
@@ -423,16 +395,16 @@ function tick(){
   const t=ses.len-(ses.end-n)/1000;
   $('ttl').textContent=d.getHours()+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
   while(ses.i<ses.cues.length&&t>=ses.cues[ses.i][0]){
-   const[ct,s,ev,mute]=ses.cues[ses.i++];
+   const[ct,s,ev]=ses.cues[ses.i++];
    if(ses.i<ses.cues.length&&t>=ses.cues[ses.i][0]){if(ev==='show')$('guest').className='in';continue}
-   $('msg').innerHTML=show(s);if(t-ct<2.5&&!mute)say(s);
+   $('msg').innerHTML=show(s);if(ev==='show'&&t-ct<2.5)bell(784);
    if(ev)$('guest').className='in';if(ev==='end')finish();
   }
   if(ses.done&&t>ses.len+30)stopSes();
   return}
  $('ttl').textContent='1分前のみずうみ';
  const u=upcoming(n),left=u?Math.ceil((u.at-n)/1000):0;
- if(u&&!$('set').open&&!$('rec').open){const el=S.lead-(u.at-n)/1000;if(el>=0&&el<8&&!ran.has(u.at)){ran.add(u.at);start(u.at-(S.lead-runLen())*1000,true);return tick()}}
+ if(u&&!$('set').open){const el=S.lead-(u.at-n)/1000;if(el>=0&&el<8&&!ran.has(u.at)){ran.add(u.at);start(u.at-(S.lead-runLen())*1000,true);return tick()}}
  const off=!S.days.includes(d.getDay());
  const c=current(n),cl=c?Math.ceil((at(c.e,d)-n)/1000):0,nz0=t=>t.replace(/^0/,'');
  const key=[u?.at,u?.n,u?.t,left,off,S.kana,c?.n,cl].join();if(key===lastUI)return;lastUI=key;
@@ -465,7 +437,7 @@ function frame(ms){
   vol=ses.done||ses.menu==='oto'&&t>=m0&&t<m1?0:1;
  }
  deep+=(want-deep)*Math.min(1,dt*.9);rough+=(rw-rough)*Math.min(1,dt*2);puff=b;
- if(nz){const pv=preview>ac.currentTime;mg.gain.setTargetAtTime(2.5*(pv?1:vol*(talking()?.5:1)),ac.currentTime,.7);if(S.music!=='wave')vol=0;else vol=pv?.25:vol*(.06+.3*b);nz.gain.setTargetAtTime(vol,ac.currentTime,.25);lp.frequency.setTargetAtTime(300+700*b,ac.currentTime,.3)}
+ if(nz){const pv=preview>ac.currentTime;mg.gain.setTargetAtTime(2.5*(pv?1:vol),ac.currentTime,.7);const br=ses&&MENU[ses.menu].b&&wd;vol=S.music==='wave'?(pv?.25:vol*(.06+.3*b)):br?.03+.2*b:0;nz.gain.setTargetAtTime(vol,ac.currentTime,.25);lp.frequency.setTargetAtTime(300+700*b,ac.currentTime,.3)}
  if($('word').textContent!==wd)$('word').textContent=wd;
  if(gk!==glyph){glyph=gk;$('gly').innerHTML=gk==='candle'?CANDLE:gk?MENU[gk].g+(gk==='yubi'?'<circle id="fd" r="6" fill="#d9532f" stroke="#fff" stroke-width="2"/>':''):'';$('gly').setAttribute('transform',gk==='hana'||gk==='candle'||gk==='yubi'?'translate(0 -18) scale(.95)':'scale(1.2)');$('word').className=gk?'low':''}
  if(dot){$('fd').setAttribute('cx',dot[0]);$('fd').setAttribute('cy',dot[1])}
@@ -493,7 +465,7 @@ $('ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;retu
 addEventListener('resize',size);new ResizeObserver(size).observe($('sun'));size();requestAnimationFrame(frame);
 
 /* ---------- ボタン・設定 ---------- */
-$('on').onclick=()=>{unlock();bell();if(S.vm!=='mine')setTimeout(()=>say('じゅんびが できました。'),1500)};
+$('on').onclick=()=>{unlock();bell()};
 $('go').onclick=()=>{unlock();start(now()+runLen()*1000,false);tick()};
 $('skip').onclick=()=>{const u=upcoming(now());if(u)skipped.add(u.at);lastUI='';tick()};
 $('stop').onclick=()=>{stopSes();tick()};$('done').onclick=()=>{stopSes();tick()};
@@ -510,41 +482,11 @@ $('add').onclick=()=>{S.rows.push({n:'朝の活動',t:'08:20',e:'08:35',on:true}
 $('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="d${d}">${'日月火水木金土'[d]}</label>`).join('');
 for(let d=0;d<7;d++){const e=$('d'+d);e.checked=S.days.includes(d);e.onchange=()=>{S.days=[0,1,2,3,4,5,6].filter(x=>$('d'+x).checked);save()}}
 $('menu').innerHTML='<option value="auto">おまかせ（毎回かわる）</option>'+MENUS.map(k=>`<option value="${k}">${MENU[k].n}</option>`).join('');
-for(const k of['lead','dur','menu','kana','vm','vs','music','vol','off']){const e=$(k),c=e.type==='checkbox';c?e.checked=S[k]:e.value=S[k];
- e.addEventListener(k==='vol'?'input':'change',()=>{let v=c?e.checked:typeof DEF[k]==='number'?+e.value||0:e.value;if(k==='off')e.value=v=Math.max(-300,Math.min(300,Math.round(v)));S[k]=v;if(k==='vol'&&mst)mst.gain.value=v;if(k==='lead')$('lead1').value=v;if(k==='vm')$('vm1').value=v;if(k==='music'){unlock();if(ac){mOn=false;preview=ac.currentTime+9}music()}save()})}
-$('vm1').value=S.vm;$('vm1').onchange=()=>{S.vm=$('vm').value=$('vm1').value;save();if(S.vm==='off')hush();if(S.vm==='mine')loaded.then(()=>{if(!Object.keys(blobs).length)openRec()})};
-function drawCards(){$('cards').innerHTML=MENUS.map(k=>{const m=MENU[k];return`<div><button data-k="${k}" aria-pressed="${S.menu===k}"><svg viewBox="-56 -56 112 112" aria-hidden="true">${m.g}</svg><span><b>${m.n}</b><i>${m.w}</i><br>${m.d}</span></button><label><input type="checkbox" id="mx-${k}" ${S.skip.includes(k)?'':'checked'}>おまかせに入れる</label></div>`}).join('');$('mgo').textContent=S.menu==='auto'?'いますぐ おまかせで はじめる':`いますぐ「${MENU[S.menu].n}」を はじめる`;$('mauto').hidden=S.menu==='auto'}
-const pick=k=>{S.menu=$('menu').value=k;save();drawCards()};
-$('bMenu').onclick=()=>{drawCards();$('menus').showModal()};$('mauto').onclick=()=>pick('auto');$('mgo').onclick=()=>$('go').click();
-$('cards').onclick=e=>{const b=e.target.closest('button');if(b){pick(b.dataset.k);$('cards').querySelector(`[data-k="${b.dataset.k}"]`).focus()}};
-$('cards').onchange=()=>{S.skip=MENUS.filter(k=>!$('mx-'+k).checked);save()};
+for(const k of['lead','dur','menu','kana','music','vol','off']){const e=$(k),c=e.type==='checkbox';c?e.checked=S[k]:e.value=S[k];
+ e.addEventListener(k==='vol'?'input':'change',()=>{let v=c?e.checked:typeof DEF[k]==='number'?+e.value||0:e.value;if(k==='off')e.value=v=Math.max(-300,Math.min(300,Math.round(v)));S[k]=v;if(k==='vol'&&mst)mst.gain.value=v;if(k==='lead')$('lead1').value=v;if(k==='music'){unlock();if(ac){mOn=false;preview=ac.currentTime+9}music()}save()})}
 $('lead1').value=S.lead;$('lead1').onchange=()=>{S.lead=+$('lead1').value;$('lead').value=S.lead;lastUI='';save();tick()};
 $('bSet').onclick=()=>{rows();$('set').showModal()};$('set').onclose=()=>{preview=0;lastUI='';tick()};
-$('try').onclick=async()=>{unlock();softOff=0;bell();if(ac)preview=ac.currentTime+14;const N=$('vnote'),a=MID.iki[0],wait=x=>new Promise(r=>setTimeout(r,x));N.textContent='ためしています…';await wait(1200);await decodeAll();
- if(S.vm==='off')return N.textContent='声なし・音楽だけの設定です。';
- if(S.vm==='mine'){say(a[0][1]);await wait(4500);say(a[1][1]);return N.textContent=bufs[plain(a[0][1])]?'録音した声を流しました。':'「鼻から、すーっとすって。」がまだ録音されていません。'}
- const t0=Date.now(),soft=S.vm==='soft'&&tts,q=await say(a[0][1]);if(q==='replaced')return;
- if(soft&&q==='ok'){await wait(500);const z=await say(a[1][1]);if(z==='ok')N.textContent='やさしい声を最後まで流せました。聞こえないときは、端末の音量や消音を確かめてください。';return}
- if(!soft){await wait(4500);say(a[1][1])}
- const v=jaVoice();N.textContent=(S.vm==='soft'?(soft?`やさしい声が流せませんでした（理由：${q}）。`:'この場所では「やさしい声」が使えません。'):'')+(v?`端末の声（${v.name}）で読みます。`:'この端末には日本語の声も見つかりません。先生の声の録音をおすすめします。')};
-/* ---------- 先生の声の録音 ---------- */
-let mr=null,noMic=false;
-function phrases(){const g=[['はじめと終わり',[...script('iki',S.dur&&S.dur<60||S.lead<60?30:60,true)].filter(c=>!MID.iki.flat().some(m=>m[1]===c[1])).map(c=>c[1])]];g[0][1].push('しずかな {時間|じかん}を はじめましょう。','しずかな {時間|じかん}は おわりです。');
- for(const k of MENUS)g.push([MENU[k].n,[...(MENU[k].t?[MENU[k].t]:[]),...MID[k].flat().map(m=>m[1])]]);return g.map(([n,a])=>[n,[...new Set(a)]])}
-function drawRec(){$('recs').innerHTML=phrases().map(([n,a])=>`<h3>${n}（${a.filter(s=>blobs[plain(s)]).length}／${a.length}）</h3>`+a.map(s=>{const k=plain(s);return`<li data-k="${k}"><span>${show(s)}</span>${noMic?'<label>音声ファイル<input type="file" accept="audio/*" aria-label="音声ファイルを選ぶ"></label>':`<button data-a="rec">${blobs[k]?'録り直す':'録音'}</button>`}${blobs[k]?'<button data-a="play">聞く</button><button data-a="del">消す</button>':''}</li>`}).join('')).join('')}
-async function openRec(){unlock();await decodeAll();if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)noMic=true;drawRec();if(!$('rec').open)$('rec').showModal()}
-$('bRec').onclick=openRec;
-async function keep(k,b){blobs[k]=b;delete bufs[k];if(await decode(k)===false){delete blobs[k];$('rmsg').textContent='この音声は読みこめませんでした。';return drawRec()}try{await store('readwrite',o=>o.put(b,k));$('rmsg').textContent='保存しました。'}catch{$('rmsg').textContent='このブラウザには保存できません。画面を閉じると消えます。'}drawRec()}
-$('recs').onchange=e=>{const f=e.target.files?.[0];if(f)keep(e.target.closest('li').dataset.k,f)};
-$('recs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('li').dataset.k,a=b.dataset.a;
- if(a==='play'){hush();if(bufs[k])playBuf(bufs[k]);return}
- if(a==='del'){delete blobs[k];delete bufs[k];try{await store('readwrite',o=>o.delete(k))}catch{}return drawRec()}
- if(mr){if(mr.state==='recording')mr.stop();return}
- mr={state:'wait'};hush();preview=0;
- try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}}),m=new MediaRecorder(st),ch=[];mr=m;m.ondataavailable=x=>ch.push(x.data);
-  m.onstop=()=>{st.getTracks().forEach(t=>t.stop());mr=null;keep(k,new Blob(ch,{type:m.mimeType}))};m.start();b.textContent='■ 止める';b.className='live';$('rmsg').textContent='録音中です。読み終わったら「止める」を押します。';setTimeout(()=>m.state==='recording'&&m.stop(),15000)}
- catch(x){mr=null;noMic=true;$('rmsg').textContent='マイクが使えませんでした。許可した直後に画面が読み直された場合は、もう一度開いてください。スマホなどで録音した音声ファイルも選べます。';drawRec()}};
-$('rec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();if(Object.keys(blobs).length&&S.vm!=='mine'&&S.vm!=='off'){S.vm='mine';$('vm').value=$('vm1').value='mine';save()}});
+$('try').onclick=()=>{unlock();bell();if(ac)preview=ac.currentTime+14;$('vnote').textContent='聞こえないときは、端末の音量や消音を確かめてください。'};
 let sure=0;$('rst').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('rst').textContent='ずかんを最初にもどす'},4000);$('rst').textContent='もう一度押すと消えます';return}clearTimeout(sure);sure=0;S.book={};S.runs=0;save();$('rst').textContent='最初にもどしました'};
 tick();
 }
