@@ -76,7 +76,7 @@ header button{padding:6px 15px;background:#fffaf0cc}
 <div id="guest"></div>
 <div class="water">
  <p id="msg" aria-live="polite"></p><p id="sub"></p>
- <div id="leadBox"><label for="lead1">授業の</label><select id="lead1"></select><span class="wide">に はじまる</span><label for="vm1">声</label><select id="vm1"><option value="dev">あり</option><option value="mine">先生の声</option><option value="off">なし</option></select></div>
+ <div id="leadBox"><label for="lead1">授業の</label><select id="lead1"></select><span class="wide">に はじまる</span><label for="vm1">声</label><select id="vm1"><option value="dev">あり</option><option value="mine">先生の声</option><option value="rec">└ 録音する</option><option value="off">なし</option></select></div>
  <div class="acts"><button id="on">朝のじゅんび（音をオン）</button><button id="go">いますぐ はじめる</button><button id="skip" class="quiet">この回は とばす</button><button id="stop" class="quiet" hidden>やめる</button><button id="done" hidden>時計に もどる</button></div>
 </div>
 </main>
@@ -507,7 +507,7 @@ for(let d=0;d<7;d++){const e=$('d'+d);e.checked=S.days.includes(d);e.onchange=()
 $('menu').innerHTML='<option value="auto">おまかせ（毎回かわる）</option>'+MENUS.map(k=>`<option value="${k}">${MENU[k].n}</option>`).join('');
 for(const k of['lead','dur','menu','kana','vm','music','vol','off']){const e=$(k),c=e.type==='checkbox';c?e.checked=S[k]:e.value=S[k];
  e.addEventListener(k==='vol'?'input':'change',()=>{let v=c?e.checked:typeof DEF[k]==='number'?+e.value||0:e.value;if(k==='off')e.value=v=Math.max(-300,Math.min(300,Math.round(v)));S[k]=v;if(k==='vol'&&mst)mst.gain.value=v;if(k==='lead')$('lead1').value=v;if(k==='vm'){$('vm1').value=v;hush()}if(k==='music'){unlock();if(ac){mOn=false;preview=ac.currentTime+9}music()}save()})}
-$('vm1').value=S.vm;$('vm1').onchange=()=>{S.vm=$('vm').value=$('vm1').value;save();hush();if(S.vm==='mine')loaded.then(()=>{if(!Object.keys(blobs).length)openRec()})};
+$('vm1').value=S.vm;let vmPrev='dev';$('vm1').onchange=()=>{const w=$('vm1').value;if(S.vm!=='mine')vmPrev=S.vm;S.vm=$('vm').value=$('vm1').value=w==='rec'?'mine':w;save();if(w==='rec')return openRec();hush();if(S.vm==='mine')loaded.then(()=>{if(!Object.keys(blobs).length)openRec()})};
 $('lead1').value=S.lead;$('lead1').onchange=()=>{S.lead=+$('lead1').value;$('lead').value=S.lead;lastUI='';save();tick()};
 $('bSet').onclick=()=>{rows();$('set').showModal()};$('set').onclose=()=>{preview=0;lastUI='';tick()};
 $('try').onclick=async()=>{unlock();bell();if(ac)preview=ac.currentTime+14;const N=$('vnote'),a=MID.iki[0];N.textContent='聞こえないときは、端末の音量や消音を確かめてください。';if(S.vm==='off')return;await decodeAll();if(S.vm==='dev'&&!jaVoice())return N.textContent='この端末には日本語の声が見つかりません。先生の声の録音をおすすめします。';if(S.vm==='mine'&&!bufs[plain(a[0][1])])return N.textContent='「鼻から、すーっとすって。」がまだ録音されていません。';setTimeout(()=>say(a[0][1]),1200);setTimeout(()=>say(a[1][1]),5700)};
@@ -528,7 +528,7 @@ $('recs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}}),m=new MediaRecorder(st),ch=[];mr=m;m.ondataavailable=x=>ch.push(x.data);
   m.onstop=()=>{st.getTracks().forEach(t=>t.stop());mr=null;keep(k,new Blob(ch,{type:m.mimeType}))};m.start();b.textContent='■ 止める';b.className='live';$('rmsg').textContent='録音中です。読み終わったら「止める」を押します。';setTimeout(()=>m.state==='recording'&&m.stop(),15000)}
  catch(x){mr=null;noMic=true;$('rmsg').textContent='マイクが使えませんでした。許可した直後に画面が読み直された場合は、もう一度開いてください。スマホなどで録音した音声ファイルも選べます。';drawRec()}};
-$('rec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();if(Object.keys(blobs).length&&S.vm!=='mine'){S.vm='mine';$('vm').value=$('vm1').value='mine';save()}});
+$('rec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();else if(!Object.keys(blobs).length&&S.vm==='mine'){S.vm=$('vm').value=$('vm1').value=vmPrev;save()}if(Object.keys(blobs).length&&S.vm!=='mine'){S.vm='mine';$('vm').value=$('vm1').value='mine';save()}});
 let sure=0;$('rst').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('rst').textContent='ずかんを最初にもどす'},4000);$('rst').textContent='もう一度押すと消えます';return}clearTimeout(sure);sure=0;S.book={};S.runs=0;save();$('rst').textContent='最初にもどしました'};
 tick();
 }
