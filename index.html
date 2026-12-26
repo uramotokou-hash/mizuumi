@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1分前のみずうみ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="授業の1分前になると、音楽とガイドが自動でスタート。みんなで静かに呼吸すると、湖に生きものがやって来ます。登録不要・無料。">
+<meta name="theme-color" content="#f3a983">
+<meta property="og:title" content="1分前のみずうみ"><meta property="og:type" content="website">
+<meta property="og:description" content="授業の1分前に自動で始まる、教室のマインドフルネス時計。100種類の生きもの図鑑つき。">
+<meta property="og:url" content="https://uramotokou-hash.github.io/mizuumi/"><meta property="og:image" content="https://uramotokou-hash.github.io/mizuumi/ogp.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#123a40;--deep:#174f58;--sun:#fff4d6;--coral:#d9532f;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#174f58;color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;padding:8px 20px;font-weight:700;cursor:pointer;background:var(--paper)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+rt{font-size:.42em;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene{position:fixed;inset:0;width:100%;height:100%}
+header{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 16px}
+h1{font-size:18px;font-weight:900;margin:0 auto 0 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+header button{padding:6px 15px;background:#fffaf0cc}
+.sky{position:fixed;top:60px;left:0;right:0;height:calc(60% - 60px - 7vh);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw;padding:0 3vw}
+#sun{width:min(41vh,34vw);aspect-ratio:1;position:relative}
+#sun svg{display:block;width:100%;height:100%;overflow:visible}
+#word{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:min(7vh,6vw);opacity:0}
+#time{text-align:right;font-weight:900;font-size:clamp(46px,9.5vw,170px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#next{font-weight:700;font-size:clamp(16px,2.1vw,34px);line-height:1.4}
+#next b{display:block;font-size:1.75em;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.hands,#time,#next{transition:opacity .8s}
+.water{position:fixed;top:60%;bottom:0;left:0;right:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:clamp(8px,2vh,22px);padding:0 16px max(3.5vh,14px)}
+#msg{font-weight:900;font-size:clamp(24px,min(4.6vw,7.5vh),76px);line-height:1.45;margin:0;text-wrap:balance}
+#msg span{display:inline-block}
+#sub{margin:0;font-weight:700;font-size:clamp(16px,2vw,30px);line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts button{color:var(--ink)}
+#on{background:var(--coral);color:#fff}
+#leadBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:700}#leadBox select{width:auto;max-width:190px;color:var(--ink);border:0;font-weight:900}
+.sess #leadBox{display:none}
+.quiet{background:#0d3a42!important;color:#fff!important}
+#guest{position:fixed;z-index:2;left:50%;bottom:33%;width:min(48vh,72vw);transform:translate(-50%,14px);opacity:0;transition:opacity 2.4s,transform 2.4s;pointer-events:none}
+#guest.in{opacity:1;transform:translate(-50%,0)}
+#guest svg{display:block;width:100%}
+.sess .hands,.sess #time,.sess #next{opacity:0}
+.sess #word{opacity:1}#word.low{align-items:end;padding-bottom:21%;font-size:min(4.6vh,3.8vw)}
+.sess header button{display:none}
+.sess h1{color:#fff}
+@media(max-width:720px){
+ .sky{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:8px 16px;justify-items:center}
+ #sun{grid-column:1/3;grid-row:1;width:min(32vh,62vw)}
+ #time{justify-self:end;font-size:clamp(42px,13vw,80px)}#next{justify-self:start;font-size:15px}
+ #word{font-size:min(6vh,11vw)}#word.low{font-size:min(3.8vh,7vw)}
+ header{gap:5px;padding:10px 12px}header button{padding:6px 10px;font-size:14px}h1{font-size:15px}
+}
+@media(max-width:720px){.wide{display:none}#leadBox{flex-wrap:nowrap;gap:6px;font-size:14px;white-space:nowrap}#leadBox select{font-size:14px;padding:4px 5px;max-width:112px}}
+@media(max-width:400px){#full{display:none}}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header><h1 id="ttl">1分前のみずうみ</h1><button id="bMenu">メニュー</button><button id="bBook">ずかん</button><button id="bSet">設定</button><button id="full">全画面</button></header>
+<main>
+<div class="sky">
+ <div id="time" role="timer" aria-label="いまの時刻">--:--</div>
+ <div id="sun"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle id="glow" r="97" fill="#fff4d6" opacity=".45"/><g id="disc"><circle r="86" fill="#fff4d6"/><g id="gly" transform="scale(1.15)"></g><g class="hands"><g id="ticks"></g><path id="hh" d="M0 10V-46" stroke="#123a40" stroke-width="8" stroke-linecap="round"/><path id="mh" d="M0 12V-66" stroke="#123a40" stroke-width="5" stroke-linecap="round"/><path id="sh" d="M0 16V-70" stroke="#d9532f" stroke-width="2" stroke-linecap="round"/><circle r="5" fill="#d9532f"/></g></g><circle id="ring" r="95" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/></svg><div id="word"></div></div>
+ <div id="next"></div>
+</div>
+<div id="guest"></div>
+<div class="water">
+ <p id="msg" aria-live="polite"></p><p id="sub"></p>
+ <div id="leadBox"><label for="lead1">はじまり</label><select id="lead1"></select><label for="vm1">声<span class="wide">のガイド</span></label><select id="vm1"><option value="dev">声あり</option><option value="mine">先生の声（録音）</option><option value="off">声なし・音楽だけ</option></select></div>
+ <div class="acts"><button id="on">朝のじゅんび（音をオン）</button><button id="go">いますぐ はじめる</button><button id="skip" class="quiet">この回は とばす</button><button id="stop" class="quiet" hidden>やめる</button><button id="done" hidden>時計に もどる</button></div>
+</div>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0d3a42aa}
+.head{position:sticky;top:0;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+h2{margin:0;font-size:clamp(21px,5vw,26px);font-weight:900;line-height:1.2}
+dialog button{background:#d7ebe6}.head{gap:10px}.head button{flex:none}
+.in{padding:0 22px 26px}
+#grid h3{margin:22px 0 10px}#bar{height:14px;border-radius:7px;background:#d7ebe6;overflow:hidden}#bar i{display:block;height:100%;background:var(--coral);border-radius:7px}
+#grid ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px 12px;list-style:none;padding:0;margin:0}
+#grid li{content-visibility:auto;contain-intrinsic-size:140px 200px;text-align:center;font-size:13px;line-height:1.5}#grid b{display:block;font-size:17px}
+#grid svg{width:100%;display:block}#grid .pic{display:block;background:#bfdfda;border-radius:18px;overflow:hidden}
+#grid .no svg{filter:brightness(0);opacity:.3}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:10px 36px}
+h3{font-size:18px;font-weight:900;margin:14px 0 4px}
+.note{margin:4px 0 10px;font-size:14px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) 124px 14px 124px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.row button{padding:0}.row input[type=time]{padding:4px 6px}
+#recs{list-style:none;margin:0;padding:0}#recs h3{margin-top:20px}#recs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #cfe0da}#recs span{flex:1 1 250px;font-weight:700;font-size:18px}#recs .live{background:var(--coral);color:#fff}#recs label{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;padding:8px 18px;background:#d7ebe6;font-weight:700;cursor:pointer;position:relative}#recs input{position:absolute;inset:0;opacity:0}#recs label:focus-within{outline:3px solid var(--coral)}
+input[type=text],input[type=time],input[type=number],select{min-height:44px;border:2px solid #9cc4bd;border-radius:12px;background:#fff;padding:4px 10px;width:100%}
+input[type=checkbox]{width:24px;height:24px;accent-color:#1d6a70;margin:0}
+input[type=range]{width:100%;height:44px;accent-color:#1d6a70}
+.days{display:flex;flex-wrap:wrap;gap:4px 14px}.days label,.chk{display:flex;align-items:center;gap:7px;min-height:44px;font-weight:700}
+.f{display:block;margin-bottom:10px;font-weight:700}
+#rst{background:#f6d5c9}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.row{grid-template-columns:24px minmax(0,1fr) 14px minmax(0,1fr) 40px;margin-bottom:14px}.row input[type=text]{grid-column:2/5}.row button{grid-column:5;grid-row:1}.row .st{grid-column:2}}
+</style>
+<dialog id="book" aria-labelledby="bt"><div class="head"><h2 id="bt">みずうみの ずかん</h2><button data-x>とじる</button></div><div class="in"><p id="cnt" class="note"></p><div id="bar"><i></i></div><div id="grid"></div></div></dialog>
+
+<style>
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0 0}
+#cards>div{display:flex;flex-direction:column}
+#cards button{flex:1;display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;text-align:left;border-radius:20px;padding:12px;background:#e3f0ec;font-weight:500;font-size:14px;line-height:1.45;border:3px solid transparent}
+#cards button[aria-pressed=true]{border-color:var(--coral);background:#fff}
+#cards b{display:block;font-size:18px;line-height:1.3}#cards i{font-style:normal;font-weight:700;color:#a63a1f}
+#cards svg{width:76px;height:76px;background:var(--sun);border-radius:50%}
+#cards label{display:flex;gap:7px;align-items:center;min-height:44px;font-size:14px;padding-left:6px}
+.foot{position:sticky;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 22px 16px}.foot button:first-child{background:var(--coral);color:#fff}
+</style>
+<dialog id="menus" aria-labelledby="mt"><div class="head"><h2 id="mt">きょうは どれにする？</h2><button data-x>とじる</button></div><div class="in"><p class="note">えらんだものが つぎから 流れます。「おまかせ」は、チェックを入れたものを 順番に 流します。</p><div id="cards"></div></div><div class="foot"><button id="mgo">いますぐ これを はじめる</button><button id="mauto">おまかせにする</button></div></dialog>
+
+<dialog id="set" aria-labelledby="st"><div class="head"><h2 id="st">設定</h2><button data-x>とじる</button></div><div class="in"><div class="cols">
+<section><h3>時間割（何時から何時まで）</h3><p class="note" id="smp">いまの時刻は見本です。学校の時程に直してください。</p><p class="note">時刻を入れておくと、それぞれの時間が始まる前に自動で流れます。</p><div id="rows"></div><button id="add">時間を追加</button>
+<h3>自動で始める曜日</h3><div class="days" id="days"></div>
+<label class="f" for="off">時計のずれを直す（秒）<input type="number" id="off" min="-300" max="300" step="1"></label><p class="note">学校のチャイムがこの時計より早く鳴るときはプラス、遅く鳴るときはマイナスの秒数を入れます。</p></section>
+<section><h3>マインドフルネス</h3>
+<label class="f" for="lead">始まる時間<select id="lead"></select></label>
+<label class="f" for="dur">続ける長さ<select id="dur"><option value="0">授業が始まるまで</option><option value="30">30秒</option><option value="60">1分</option><option value="120">2分</option><option value="180">3分</option><option value="300">5分</option></select></label>
+<label class="f" for="menu">内容<select id="menu"></select></label><p class="note">「音さがし」の間は、まわりの音が聞こえるように音楽を止めます。</p>
+<label class="f" for="kana">呼びかけの文字<select id="kana"><option value="ruby">漢字＋ふりがな</option><option value="kana">ひらがな</option></select></label>
+<label class="f" for="vm">声のガイド<select id="vm"><option value="dev">声あり（端末の読み上げ）</option><option value="mine">先生の声（録音）</option><option value="off">声なし・音楽だけ</option></select></label><button id="bRec">先生の声を録音する</button>
+<label class="f" for="vs">声の速さ<select id="vs"><option value="0.72">とてもゆっくり</option><option value="0.82">ゆっくり</option><option value="0.95">ふつう</option></select></label>
+<label class="f" for="music">流す音楽<select id="music"><option value="box">オルゴール</option><option value="harp">水べのハープ</option><option value="pad">空のひびき（ゆったり）</option><option value="wave">波の音</option><option value="none">流さない</option></select></label>
+<label class="f" for="vol">音の大きさ<input type="range" id="vol" min="0" max="1" step=".05"></label>
+<button id="try">音楽と声をためす</button> <p class="note" id="vnote" role="status"></p>
+<h3>ずかん</h3><button id="rst">ずかんを最初にもどす</button>
+<p class="note">設定とずかんは、この端末のブラウザだけに保存されます。名前などの個人情報は使いません。設定を開いている間は、自動では始まりません。</p></section>
+</div></div></dialog>
+
+<dialog id="rec" aria-labelledby="rt"><div class="head"><h2 id="rt">先生の声を録音</h2><button data-x>とじる</button></div><div class="in"><p class="note">いつもの話し方で、小さめの声でゆっくり読むと落ち着いた感じになります。まずは「はじめと終わり」と「ゆっくり呼吸」だけでも使えます。録音していない言葉は文字だけ出ます。録音はこの端末のブラウザだけに保存され、送信されません。</p><p class="note" id="rmsg" role="status"></p><ul id="recs"></ul></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),R=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---------- 保存 ---------- */
+const KEY='mizuumi-v1',DEF={rows:[['1時間目','08:45','09:30'],['2時間目','09:40','10:25'],['3時間目','10:45','11:30'],['4時間目','11:40','12:25'],['5時間目','13:50','14:35'],['6時間目','14:45','15:30']].map(([n,t,e])=>({n,t,e,on:true})),sample:true,days:[1,2,3,4,5],off:0,lead:60,dur:0,menu:'auto',skip:[],vt:'airy',vs:'0.82',kana:'ruby',vm:'dev',music:'box',vol:.7,book:{},runs:0};
+let S={...DEF};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.len&&!o.lead)o.lead=o.len;if(o.wave===false&&!o.music)o.music='none';delete o.len;delete o.wave;if(o.voice===false&&!o.vm)o.vm='off';delete o.voice;S={...DEF,...o}}catch{}
+if(S.vm==='soft')S.vm='dev';
+const plus=(t,m)=>{if(!t)return'';const[a,b]=t.split(':'),x=Math.min(1439,Math.max(0,+a*60+ +b+m));return String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')},gap=(a,b)=>{const f=t=>+t.slice(0,2)*60+ +t.slice(3);return a&&b?f(b)-f(a):45};
+S.rows=S.rows.map(r=>({...r,e:r.e||plus(r.t,45)}));
+const LEAD=[[30,'30秒','{30秒|さんじゅうびょう}'],[60,'1分','{1分|いっぷん}'],[90,'1分30秒','{1分|いっぷん}{30秒|さんじゅうびょう}'],[120,'2分','{2分|にふん}'],[180,'3分','{3分|さんぷん}'],[240,'4分','{4分|よんぷん}'],[300,'5分','{5分|ごふん}'],[600,'10分','{10分|じゅっぷん}']];
+for(const i of['lead','lead1'])$(i).innerHTML=LEAD.map(([v,t])=>`<option value="${v}">${t}前</option>`).join('');
+const runLen=()=>S.dur?Math.min(S.dur,S.lead):S.lead;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const now=()=>Date.now()+S.off*1000,p2=n=>String(n).padStart(2,'0');
+/* {漢字|かな} を表示用・読み上げ用に変換 */
+const show=s=>s.split(' ').map(w=>'<span>'+w.replace(/\{(.+?)\|(.+?)\}/g,S.kana==='kana'?'$2':'<ruby>$1<rt>$2</rt></ruby>')+'</span>').join(S.kana==='kana'?' ':'');
+const plain=s=>s.replace(/\{(.+?)\|(.+?)\}/g,'$1').replace(/ /g,'');
+
+/* ---------- いきもの ---------- */
+const eye=(x,y,c='#2b2420')=>`<path d="M${x-7} ${y}q7 7 14 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`;
+const land='<ellipse cx="100" cy="182" rx="84" ry="15" fill="#2c6b5c"/><path d="M26 180l5-20 5 19 6-13 3 15M158 180l5-17 5 16 7-21 2 22" fill="#3d8069"/>';
+const pool='<ellipse cx="100" cy="176" rx="88" ry="13" fill="#fff" opacity=".28"/><ellipse cx="100" cy="176" rx="66" ry="8" fill="#fff" opacity=".35"/>';
+const mam=o=>land+(o.tail||'')+(o.ear||'')+`<path d="M58 180Q54 108 100 106Q146 108 142 180Z" fill="${o.c}"/><path d="M112 107Q146 112 142 180H122Q134 140 112 107Z" opacity=".13"/><ellipse cx="100" cy="155" rx="23" ry="25" fill="${o.b}"/><ellipse cx="100" cy="76" rx="${o.w||42}" ry="35" fill="${o.c}"/>${o.mask||''}<ellipse cx="100" cy="90" rx="18" ry="13" fill="${o.m||o.b}"/>${o.z||''}<ellipse cx="100" cy="84" rx="6" ry="4.5" fill="#2b2420"/>${o.nose?'<ellipse cx="100" cy="88" rx="15" ry="11" fill="#d9a08a"/><circle cx="94" cy="88" r="3" fill="#5d4333"/><circle cx="106" cy="88" r="3" fill="#5d4333"/>':''}<path d="M93 ${o.nose?103:92}q7 6 14 0" fill="none" stroke="#2b2420" stroke-width="2.4" stroke-linecap="round"/>${eye(79,75,o.e)}${eye(121,75,o.e)}<ellipse cx="82" cy="179" rx="14" ry="7" fill="${o.f||o.c}"/><ellipse cx="118" cy="179" rx="14" ry="7" fill="${o.f||o.c}"/>`;
+const rounds=(c,i,r=15)=>[66,134].map(x=>`<circle cx="${x}" cy="50" r="${r}" fill="${c}"/><circle cx="${x}" cy="51" r="${r*.55}" fill="${i}"/>`).join('');
+const swim=o=>pool+`<path d="M34 146Q36 176 96 176Q160 176 172 132Q150 142 128 130Q92 114 66 142Z" fill="${o.c}"/><path d="M84 142Q112 124 158 140Q140 166 106 164Q88 160 84 142Z" fill="${o.wing}"/>${o.neck}`;
+const BASE=[
+['karugamo','かるがも','くちばしの先が 黄色い かもの なかま。',swim({c:'#8a6a4c',wing:'#6b4f38',neck:'<path d="M38 152Q28 118 44 98Q66 78 80 102Q84 122 74 148Z" fill="#a98a69"/><path d="M36 104Q50 80 74 92Q60 90 38 108Z" fill="#5d4431"/><path d="M40 106L14 113Q14 121 24 121L42 118Z" fill="#33302c"/><path d="M14 113q0 8 10 8l2-11z" fill="#f2b632"/>'+eye(56,106)})],
+['hakucho','はくちょう','冬に 北の 国から わたってくる 大きな 鳥。',swim({c:'#fff',wing:'#dfe9ea',neck:'<path d="M58 154Q24 128 42 92Q52 72 42 54" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><circle cx="46" cy="50" r="17" fill="#fff"/><path d="M33 44L8 58Q12 64 34 60Z" fill="#f2b632"/><path d="M20 51L8 58Q12 63 20 62Z" fill="#33302c"/>'+eye(47,48)})],
+['oshidori','おしどり','おすは 冬に、とても カラフルな 羽になる。',swim({c:'#7d4a7a',wing:'#3f6f8f',neck:'<path d="M112 138Q116 98 146 104Q146 126 134 142Z" fill="#e8893a"/><path d="M38 152Q28 118 44 98Q66 78 82 104Q86 126 74 150Z" fill="#fff"/><path d="M36 106Q48 74 84 96Q92 112 86 126Q74 96 38 110Z" fill="#c25a2c"/><path d="M50 118Q60 128 82 146L62 152Q48 138 46 118Z" fill="#e8893a"/><path d="M40 106L18 113Q20 120 42 117Z" fill="#c8382c"/>'+eye(57,109)})],
+['sagi','しらさぎ','長い あしで 浅い 水べを そっと 歩く。',pool+'<path d="M98 128V178M112 128V176" stroke="#33302c" stroke-width="4"/><path d="M70 96Q100 72 138 104Q156 122 164 142Q108 146 84 126Q70 114 70 96Z" fill="#fff"/><path d="M96 104Q130 104 160 140Q116 138 96 104Z" fill="#dfe9ea"/><path d="M80 108Q50 84 76 58Q86 44 72 32" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="72" cy="30" r="12" fill="#fff"/><path d="M62 26L24 36L62 36Z" fill="#33302c"/>'+eye(73,28)],
+['kawasemi','かわせみ','水に とびこんで 魚を とる 名人。',land+'<path d="M20 160Q100 142 186 156" stroke="#6b4a33" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M118 118L142 178L120 172L104 134Z" fill="#1766a8"/><path d="M70 90Q62 148 98 152Q136 148 132 96Z" fill="#e58235"/><path d="M100 84Q142 84 134 136Q124 150 112 150Q118 112 100 84Z" fill="#1c8fc4"/><ellipse cx="98" cy="72" rx="35" ry="29" fill="#1c8fc4"/><path d="M66 80Q78 98 104 88L90 76Z" fill="#e58235"/><path d="M106 84q14-2 20 8-12 8-22 2z" fill="#fff"/><path d="M68 68L18 78L70 84Z" fill="#33302c"/><path d="M88 150v9M108 150v8" stroke="#d9532f" stroke-width="5"/>'+eye(86,70)],
+['fukurou','ふくろう','羽音を ほとんど たてずに 飛ぶ。',land+'<path d="M50 100Q50 40 100 40Q150 40 150 100Q152 178 100 178Q48 178 50 100Z" fill="#8c6f58"/><path d="M50 100Q42 140 64 166Q74 130 62 96ZM150 100Q158 140 136 166Q126 130 138 96Z" fill="#6b523f"/><ellipse cx="100" cy="140" rx="30" ry="32" fill="#e8d8bf"/><path d="M84 128l6 7 6-7M104 128l6 7 6-7M94 144l6 7 6-7" fill="none" stroke="#8c6f58" stroke-width="3"/><circle cx="79" cy="82" r="25" fill="#f3e7d3"/><circle cx="121" cy="82" r="25" fill="#f3e7d3"/><path d="M94 88L100 104L106 88Z" fill="#e0a02f"/>'+eye(79,82)+eye(121,82)],
+['kitsune','きつね','ふさふさの しっぽで 体を つつんで ねむる。',mam({c:'#dd7b34',b:'#fff3e2',f:'#4a3226',tail:'<path d="M134 172Q190 168 178 112Q152 122 138 150Z" fill="#dd7b34"/><path d="M178 112Q184 132 176 146Q164 138 162 122Z" fill="#fff3e2"/>',ear:'<path d="M62 64L58 18L94 48ZM138 64L142 18L106 48Z" fill="#dd7b34"/><path d="M67 52L65 32L82 47ZM133 52L135 32L118 47Z" fill="#4a3226"/>',mask:'<path d="M59 82Q80 82 100 96Q120 82 141 82Q134 111 100 111Q66 111 59 82Z" fill="#fff3e2"/>'})],
+['usagi','うさぎ','長い 耳で、小さな 音も ききとる。',mam({c:'#efe6dc',b:'#fff',ear:'<ellipse cx="80" cy="36" rx="13" ry="33" fill="#efe6dc"/><ellipse cx="120" cy="36" rx="13" ry="33" fill="#efe6dc"/><ellipse cx="80" cy="38" rx="6" ry="24" fill="#f0b7ab"/><ellipse cx="120" cy="38" rx="6" ry="24" fill="#f0b7ab"/>'})],
+['tanuki','たぬき','夜に 活動する。冬は 毛が ふえて まんまる。',mam({c:'#9a7b5f',b:'#ecdcc3',w:46,e:'#fff',f:'#3c2f28',tail:'<path d="M134 176Q184 180 178 136Q154 130 138 154Z" fill="#7b604a"/>',ear:rounds('#5a4638','#2f251f'),mask:'<path d="M58 78Q68 58 92 72Q90 92 72 94Q60 92 58 78ZM142 78Q132 58 108 72Q110 92 128 94Q140 92 142 78Z" fill="#3c2f28"/>'})],
+['kuma','つきのわぐま','むねに 三日月の ような 白い もようが ある。',mam({c:'#38343a',b:'#b79a7d',w:46,e:'#fff',ear:rounds('#38343a','#6a5a58',17),mask:'<path d="M70 118Q100 146 130 118Q100 134 70 118Z" fill="#fff"/>'})],
+['shika','にほんじか','おすの つのは、毎年 生えかわる。',mam({c:'#b5733f',b:'#f6e6cf',w:36,ear:'<path d="M66 62Q34 48 30 62Q42 80 68 74ZM134 62Q166 48 170 62Q158 80 132 74Z" fill="#b5733f"/><path d="M84 46Q78 26 62 12M78 28Q66 32 54 28M116 46Q122 26 138 12M122 28Q134 32 146 28" fill="none" stroke="#6b4a33" stroke-width="6" stroke-linecap="round"/>',mask:'<g fill="#f6e6cf"><circle cx="70" cy="138" r="4"/><circle cx="130" cy="138" r="4"/><circle cx="68" cy="156" r="4"/><circle cx="133" cy="156" r="4"/></g>'})],
+['kawauso','かわうそ','手足に 水かきが あって、およぎが 得意。',mam({c:'#79573f',b:'#e6d0b2',w:44,tail:'<path d="M136 176Q190 182 190 152Q164 162 138 158Z" fill="#79573f"/>',ear:rounds('#79573f','#54392a',10),mask:'<path d="M62 90Q100 74 138 90Q130 111 100 111Q70 111 62 90Z" fill="#e6d0b2"/><path d="M74 92L52 88M74 97L54 99M126 92L148 88M126 97L146 99" stroke="#54392a" stroke-width="2"/>'})],
+['kame','にほんいしがめ','石の 上で 日なたぼっこを するのが すき。',land+'<ellipse cx="62" cy="172" rx="17" ry="10" fill="#7c9a4c"/><ellipse cx="136" cy="172" rx="17" ry="10" fill="#7c9a4c"/><path d="M144 154Q150 116 170 112Q192 114 188 134Q182 150 150 166Z" fill="#8fae57"/><path d="M30 164Q34 92 96 92Q154 92 158 164Z" fill="#5d6b3a"/><path d="M66 164L78 126H114L126 164M78 126L66 104M114 126L126 104M78 126L42 134M114 126L150 134" fill="none" stroke="#414c27" stroke-width="5"/><path d="M26 166Q96 154 162 166Q96 178 26 166Z" fill="#c9b36a"/>'+eye(172,126)],
+['kaeru','あまがえる','まわりに 合わせて 体の 色を 変えられる。',pool+'<path d="M20 170Q30 152 98 152Q176 152 182 170Q150 184 98 184Q44 184 20 170Z" fill="#2f7a55"/><path d="M42 168Q26 126 66 118L64 170ZM158 168Q174 126 134 118L136 170Z" fill="#5fa843"/><path d="M54 168Q48 104 100 102Q152 104 146 168Z" fill="#79c251"/><ellipse cx="100" cy="146" rx="32" ry="24" fill="#f1f2cf"/><circle cx="72" cy="78" r="19" fill="#79c251"/><circle cx="128" cy="78" r="19" fill="#79c251"/><ellipse cx="100" cy="98" rx="50" ry="29" fill="#79c251"/><path d="M70 104Q100 124 130 104" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round"/><path d="M54 90L42 104M146 90L158 104" stroke="#54392a" stroke-width="5" stroke-linecap="round"/>'+eye(72,78)+eye(128,78)],
+['tombo','あきあかね','夏は すずしい 山で すごし、秋に 里へ おりてくる。',pool+'<path d="M100 178Q104 140 100 104" stroke="#3d8069" stroke-width="6" fill="none"/><g fill="#eaf7f8" stroke="#8fb9bd" stroke-width="2" opacity=".93"><path d="M98 74Q40 34 14 52Q18 78 98 84ZM102 74Q160 34 186 52Q182 78 102 84ZM98 86Q44 82 24 108Q44 122 98 94ZM102 86Q156 82 176 108Q156 122 102 94Z"/></g><path d="M100 92V156" stroke="#c8382c" stroke-width="9" stroke-linecap="round"/><ellipse cx="100" cy="80" rx="11" ry="17" fill="#a92c22"/><circle cx="91" cy="58" r="12" fill="#d9532f"/><circle cx="109" cy="58" r="12" fill="#d9532f"/>'+eye(90,58)+eye(110,58)]
+],AN0=id=>BASE.find(b=>b[0]===id)[3];
+/* ----- 型：同じ体つきのなかまを色ともようで描き分ける ----- */
+const branch='<path d="M20 160Q100 144 186 156" stroke="#6b4a33" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M160 154q14-18 26-14-6 16-26 14z" fill="#3d8069"/>';
+const bird=o=>land+branch+(o.tail??`<path d="M126 122L${o.tl||172} ${o.ty||164}L${(o.tl||172)-20} ${(o.ty||164)+6}L112 136Z" fill="${o.wing}"/>`)+(o.back||'')+`<path d="M52 84Q50 50 82 48Q106 48 116 70Q150 88 150 122Q134 152 96 150Q58 144 60 108Z" fill="${o.c}"/><path d="M57 92Q58 144 96 150Q114 151 126 142Q94 134 84 108Q74 94 57 92Z" fill="${o.b}"/>${o.cap?`<path d="M52 82Q50 50 82 48Q106 48 115 68Q86 58 52 82Z" fill="${o.cap}"/>`:''}${o.cheek?`<ellipse cx="82" cy="87" rx="12" ry="9" fill="${o.cheek}"/>`:''}<path d="M98 92Q142 92 158 132Q120 140 102 116Z" fill="${o.wing}"/>${o.x||''}<path d="${o.beak||'M54 70L36 78L55 84Z'}" fill="${o.bc||'#33302c'}"/><path d="M88 149v8M104 149v8" stroke="${o.leg||'#7a5a44'}" stroke-width="4"/>`+eye(71,74,o.e);
+const duck=o=>swim({c:o.c,wing:o.wing,neck:`${o.chest?`<path d="M34 146Q36 176 78 176Q88 150 74 134Q52 126 34 146Z" fill="${o.chest}"/>`:''}<path d="M38 152Q28 118 44 98Q66 78 80 102Q84 122 74 148Z" fill="${o.h}"/>${o.x||''}<path d="${o.beak||'M40 106L14 113Q14 121 24 121L42 118Z'}" fill="${o.bc}"/>${o.x2||''}`+eye(57,108,o.e)});
+const wade=o=>pool+`<path d="M98 128V178M112 128V176" stroke="${o.leg}" stroke-width="4"/>${o.back||''}<path d="M70 96Q100 72 138 104Q156 122 164 142Q108 146 84 126Q70 114 70 96Z" fill="${o.c}"/><path d="M96 104Q130 104 160 140Q116 138 96 104Z" fill="${o.wing}"/><path d="M80 108Q50 84 76 58Q86 44 72 32" fill="none" stroke="${o.neck||o.c}" stroke-width="12" stroke-linecap="round"/><circle cx="72" cy="30" r="13" fill="${o.h||o.c}"/>${o.x||''}<path d="${o.beak||'M62 25L22 36L62 37Z'}" fill="${o.bc}"/>${o.x2||''}`+eye(73,30,o.e);
+const splash=pool+'<g fill="#fff" opacity=".8"><circle cx="52" cy="160" r="5"/><circle cx="36" cy="148" r="3.5"/><circle cx="150" cy="158" r="5"/><circle cx="168" cy="144" r="3.5"/><circle cx="102" cy="164" r="4"/></g>';
+const fish=o=>splash+`<g transform="rotate(${o.r??-18} 100 96) translate(0 ${96*(1-(o.h||1))}) scale(1 ${o.h||1})"><path d="M154 96L192 66Q182 96 192 126Z" fill="${o.fin}"/><path d="M78 70Q98 40 130 76Z" fill="${o.fin}"/><path d="M92 126Q104 148 122 120Z" fill="${o.fin}"/><path d="M20 98Q58 56 120 74Q150 82 166 96Q150 112 120 122Q58 138 20 98Z" fill="${o.c}"/><path d="M20 98Q60 112 164 97Q150 112 120 122Q58 138 20 98Z" fill="${o.b}"/>${o.x||''}<path d="M66 78Q78 98 66 120" fill="none" stroke="${o.fin}" stroke-width="3"/></g>`+(o.x2||'')+`<g transform="rotate(${o.r??-18} 100 96)">${eye(46,92,o.e)}</g>`;
+const eel=o=>splash+`<path d="M34 92Q66 58 98 92T168 104" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linecap="round"/><path d="M40 ${96+o.w*.22}Q68 ${66+o.w*.2} 96 ${98+o.w*.2}T162 ${110+o.w*.16}" fill="none" stroke="${o.b}" stroke-width="${o.w*.35}" stroke-linecap="round"/>${o.x||''}`+eye(40,86,o.e);
+const fly=o=>{const h=`<path d="M100 98Q62 24 20 44Q8 88 98 112Z" fill="${o.c}"/><path d="M98 104Q42 106 40 140Q${o.sw?'48 158 44 178Q62 166 72 156':'56 166 72 158'}Q92 146 100 116Z" fill="${o.c2||o.c}"/>${o.p||''}`;return'<path d="M100 184Q104 164 100 146" stroke="#3d8069" stroke-width="6" fill="none"/><path d="M100 170q22-16 34-6-12 14-34 6z" fill="#3d8069"/>'+h+`<g transform="matrix(-1 0 0 1 200 0)">${h}</g><path d="M96 66Q88 44 76 40M104 66Q112 44 124 40" fill="none" stroke="#33302c" stroke-width="3" stroke-linecap="round"/><path d="M100 84V144" stroke="#4a3f3a" stroke-width="11" stroke-linecap="round"/><circle cx="100" cy="74" r="15" fill="${o.f||'#6b5a50'}"/>`+eye(93,73,'#fff')+eye(107,73,'#fff')};
+const dragon=o=>pool+`<path d="M100 178Q104 140 100 104" stroke="#3d8069" stroke-width="6" fill="none"/><g fill="#eaf7f8" stroke="#8fb9bd" stroke-width="2" opacity=".93">${o.fold?'<path d="M98 82Q60 96 40 150Q74 140 98 96ZM102 82Q140 96 160 150Q126 140 102 96Z"/>':'<path d="M98 74Q40 34 14 52Q18 78 98 84ZM102 74Q160 34 186 52Q182 78 102 84ZM98 86Q44 82 24 108Q44 122 98 94ZM102 86Q156 82 176 108Q156 122 102 94Z"/>'}</g><path d="M100 92V162" stroke="${o.c}" stroke-width="${o.w||9}" stroke-linecap="round"/>${o.st?`<path d="M100 98V160" stroke="${o.st}" stroke-width="${o.w||9}" stroke-dasharray="4 9"/>`:''}<ellipse cx="100" cy="80" rx="${o.w?o.w+2:11}" ry="17" fill="${o.t||o.c}"/><circle cx="90" cy="58" r="13" fill="${o.h}"/><circle cx="110" cy="58" r="13" fill="${o.h}"/>`+eye(90,58,o.e)+eye(110,58,o.e);
+const bug=o=>land+`<g stroke="${o.leg||'#2b2420'}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M66 112L36 98M62 134L30 138M68 154L42 172M134 112L164 98M138 134L170 138M132 154L158 172"/></g>${o.back||''}<ellipse cx="100" cy="134" rx="${o.w||42}" ry="${o.l||44}" fill="${o.c}"/>${o.x||''}<path d="M100 92V176" stroke="#000" stroke-opacity=".35" stroke-width="3"/><path d="M66 104Q70 78 100 76Q130 78 134 104Q100 116 66 104Z" fill="${o.n||o.c}"/>${o.horn||''}<ellipse cx="100" cy="72" rx="23" ry="17" fill="${o.h||o.c}"/>`+eye(90,72,o.e)+eye(110,72,o.e);
+const frog=(a,c,b,x='')=>pool+`<path d="M20 170Q30 152 98 152Q176 152 182 170Q150 184 98 184Q44 184 20 170Z" fill="#2f7a55"/><path d="M42 168Q26 126 66 118L64 170ZM158 168Q174 126 134 118L136 170Z" fill="${a}"/><path d="M54 168Q48 104 100 102Q152 104 146 168Z" fill="${c}"/><ellipse cx="100" cy="146" rx="32" ry="24" fill="${b}"/><circle cx="72" cy="78" r="19" fill="${c}"/><circle cx="128" cy="78" r="19" fill="${c}"/><ellipse cx="100" cy="98" rx="50" ry="29" fill="${c}"/>${x}<path d="M70 104Q100 124 130 104" fill="none" stroke="#2b2420" stroke-width="3.2" stroke-linecap="round"/>`+eye(72,78)+eye(128,78);
+const turtle=o=>land+`<ellipse cx="62" cy="172" rx="17" ry="10" fill="${o.s}"/><ellipse cx="136" cy="172" rx="17" ry="10" fill="${o.s}"/><path d="${o.head||'M144 154Q150 116 170 112Q192 114 188 134Q182 150 150 166Z'}" fill="${o.s}"/><path d="M30 164Q34 ${o.t||92} 96 ${o.t||92}Q154 ${o.t||92} 158 164Z" fill="${o.c}"/>${o.x||''}<path d="M26 166Q96 154 162 166Q96 178 26 166Z" fill="${o.b}"/>`+eye(172,126);
+const newt=o=>pool+`<g stroke="${o.c}" stroke-width="${o.lw}" stroke-linecap="round" fill="none"><path d="M68 132L50 158M84 142L78 166M118 140L132 164M132 130L154 150"/><path d="M52 110Q90 150 128 122Q160 96 182 122" stroke-width="${o.w}"/></g><path d="M58 122Q92 156 128 130" fill="none" stroke="${o.b}" stroke-width="${o.w*.35}" stroke-linecap="round"/><ellipse cx="48" cy="104" rx="${o.hw}" ry="${o.hw*.78}" fill="${o.c}"/>${o.x||''}`+eye(38,100,o.e)+eye(60,100,o.e);
+const pts=(c,...a)=>`<g fill="${c}">${a.map(([x,y,q=4])=>`<circle cx="${x}" cy="${y}" r="${q}"/>`).join('')}</g>`;
+const bushy=(c,t)=>`<path d="M136 176Q192 176 186 120Q180 84 152 92Q166 116 146 136Q132 150 136 176Z" fill="${c}"/>${t||''}`;
+const SP={
+'どうぶつ':[
+['risu','にほんりす','木の実を 土に うめて たくわえる。',mam({c:'#a8603a',b:'#fff3e2',w:38,tail:bushy('#8a4c2c'),ear:'<path d="M66 54L62 22L86 44ZM134 54L138 22L114 44Z" fill="#8a4c2c"/>'})],
+['shimarisu','しまりす','ほおぶくろに 食べ物を つめて 運ぶ。',mam({c:'#c98f55',b:'#fff3e2',w:40,tail:bushy('#a87040','<path d="M150 160Q176 150 170 110" fill="none" stroke="#4a3226" stroke-width="5"/>'),ear:rounds('#a87040','#f0c9a0',11),mask:'<path d="M100 42V60M84 44L82 58M116 44L118 58M66 78L88 72M134 78L112 72M66 126L62 156M134 126L138 156" stroke="#4a3226" stroke-width="5" stroke-linecap="round"/>'})],
+['anaguma','あなぐま','長い つめで 土を ほって 巣を 作る。',mam({c:'#9c8468',b:'#e9dcc6',w:42,f:'#3c2f28',ear:rounds('#6d5a47','#e9dcc6',10),mask:'<path d="M70 50Q84 60 88 96L70 92Q62 70 70 50ZM130 50Q116 60 112 96L130 92Q138 70 130 50Z" fill="#54443a"/>',e:'#fff'})],
+['ten','てん','木のぼりが 得意。冬に 黄色くなる ものも いる。',mam({c:'#e0a53a',b:'#fff3d2',w:38,f:'#4a3226',tail:bushy('#d2922c'),ear:rounds('#e0a53a','#fff3d2',12),mask:'<path d="M66 82Q82 58 100 60Q118 58 134 82Q130 108 100 111Q70 108 66 82Z" fill="#fffaf0"/>'})],
+['okojo','おこじょ','夏は 茶色、冬は 雪のように 白くなる。',mam({c:'#fbfbf7',b:'#fff',w:36,tail:'<path d="M138 172Q176 172 172 136" fill="none" stroke="#fbfbf7" stroke-width="13" stroke-linecap="round"/><path d="M172 140Q172 128 164 118" fill="none" stroke="#2b2420" stroke-width="13" stroke-linecap="round"/>',ear:rounds('#fbfbf7','#f0b7ab',11)})],
+['inoshishi','いのしし','子どもは しまもようで「うりぼう」と よばれる。',mam({c:'#7a5a44',b:'#a8876c',w:46,f:'#3c2f28',ear:'<path d="M64 60L54 26L90 46ZM136 60L146 26L110 46Z" fill="#5d4333"/>',mask:'<path d="M84 44Q100 20 116 44Z" fill="#4a3226"/>',nose:1})],
+['saru','にほんざる','寒い 地方には 温泉に 入る むれも いる。',mam({c:'#a38c74',b:'#d9c8b2',w:44,ear:'<circle cx="55" cy="78" r="10" fill="#e6a08c"/><circle cx="145" cy="78" r="10" fill="#e6a08c"/>',mask:'<path d="M66 74Q70 54 100 62Q130 54 134 74Q134 108 100 110Q66 108 66 74Z" fill="#e6907c"/>'})],
+['kamoshika','にほんかもしか','名前は しかでも、牛の なかま。',mam({c:'#8d857c',b:'#e4ded4',w:40,ear:'<path d="M66 62Q34 52 32 66Q44 80 68 74ZM134 62Q166 52 168 66Q156 80 132 74Z" fill="#6d665e"/><path d="M84 46L78 16L92 42ZM116 46L122 16L108 42Z" fill="#33302c"/>',mask:'<path d="M66 98Q100 128 134 98Q130 122 100 124Q70 122 66 98Z" fill="#fff"/>'})],
+['kayanezumi','かやねずみ','草を あんで 丸い 巣を 作る 小さな ねずみ。',mam({c:'#d98f4e',b:'#fff',w:38,tail:'<path d="M136 170Q184 176 176 130Q170 112 184 104" fill="none" stroke="#c98a62" stroke-width="5" stroke-linecap="round"/>',ear:rounds('#d98f4e','#f6c6b0',18)})],
+['harinezumi','はりねずみ','丸くなって、せなかの はりで 身を 守る。',mam({c:'#d9c0a0',b:'#fff3e2',w:36,ear:'<path d="M100 14L112 30L128 20L134 38L152 34L150 54L168 58L158 74L174 86L160 98L172 116L156 124L164 144L148 150L152 172H48L52 150L36 144L44 124L28 116L40 98L26 86L42 74L32 58L50 54L48 34L66 38L72 20L88 30Z" fill="#6d5442"/>'+rounds('#c9a988','#f6c6b0',9)})],
+['momonga','えぞももんが','まくを 広げて 木から 木へ 飛びうつる。',mam({c:'#a9a29a',b:'#fff',w:42,tail:'<path d="M60 116Q24 124 30 162Q50 166 64 158ZM140 116Q176 124 170 162Q150 166 136 158Z" fill="#c3bcb4"/>',ear:rounds('#8b847c','#f0c9bb',12),mask:'<circle cx="79" cy="76" r="14" fill="#5b554f"/><circle cx="121" cy="76" r="14" fill="#5b554f"/>',e:'#fff'})],
+['higuma','ひぐま','日本では 北海道に くらす 大きな くま。',mam({c:'#8a5a3a',b:'#c79a72',w:48,ear:rounds('#8a5a3a','#5d3a24',17)})],
+['araiguma','あらいぐま','北アメリカ生まれ。前足で 食べ物を さぐる。',mam({c:'#9aa0a0',b:'#eef0ee',w:44,e:'#fff',f:'#3b3f40',tail:'<path d="M134 176Q190 176 180 124Q156 122 142 150Z" fill="#9aa0a0"/><path d="M150 134L180 142M146 150L182 160M160 122L176 126" stroke="#3b3f40" stroke-width="8"/>',ear:rounds('#7d8383','#eef0ee',14),mask:'<path d="M57 78Q78 56 100 74Q122 56 143 78Q132 96 114 90L100 80L86 90Q68 96 57 78Z" fill="#3b3f40"/><path d="M62 64Q78 52 94 64M138 64Q122 52 106 64" fill="none" stroke="#eef0ee" stroke-width="5"/>'})],
+['panda','ジャイアントパンダ','一日の 半分くらい、竹を 食べて すごす。',mam({c:'#fbfbf7',b:'#fff',w:48,e:'#fff',f:'#2f2c2e',ear:rounds('#2f2c2e','#2f2c2e',16),mask:'<ellipse cx="79" cy="77" rx="13" ry="15" fill="#2f2c2e"/><ellipse cx="121" cy="77" rx="13" ry="15" fill="#2f2c2e"/><path d="M62 130Q62 112 78 110L88 150Q70 158 60 150ZM138 130Q138 112 122 110L112 150Q130 158 140 150Z" fill="#2f2c2e"/>'})],
+['lesser','レッサーパンダ','ふさふさの しっぽに しまもようが ある。',mam({c:'#c0562c',b:'#3a2a24',w:44,f:'#2f2320',tail:'<path d="M134 176Q192 178 182 118Q156 118 140 150Z" fill="#c0562c"/><path d="M148 136L182 142M144 152L184 160" stroke="#f0c08a" stroke-width="8"/>',ear:'<path d="M58 62L48 22L88 44ZM142 62L152 22L112 44Z" fill="#fff3e2"/>',mask:'<ellipse cx="72" cy="92" rx="13" ry="11" fill="#fff3e2"/><ellipse cx="128" cy="92" rx="13" ry="11" fill="#fff3e2"/><ellipse cx="100" cy="96" rx="22" ry="15" fill="#fff3e2"/><path d="M70 62L82 58M130 62L118 58" stroke="#fff3e2" stroke-width="7" stroke-linecap="round"/>',m:'#fff3e2'})],
+['capybara','カピバラ','世界で いちばん 大きい ねずみの なかま。',mam({c:'#b08457',b:'#c9a274',w:44,f:'#6d4d31',ear:rounds('#94693f','#6d4d31',9),mask:'<path d="M66 84Q70 66 100 70Q130 66 134 84Q136 112 100 113Q64 112 66 84Z" fill="#9c7046"/>'})],
+['beaver','ビーバー','木を かじって たおし、川に ダムを 作る。',mam({c:'#7d5236',b:'#b98a62',w:42,f:'#3c2f28',tail:'<ellipse cx="160" cy="160" rx="34" ry="15" fill="#4a3a32" transform="rotate(-28 160 160)"/><path d="M142 168L176 148M150 176L182 158M146 154L166 172" stroke="#2f2521" stroke-width="2"/>',ear:rounds('#5d3a24','#7d5236',10),z:'<path d="M94 97h12v12h-12z" fill="#fffaf0" stroke="#c9b9a4" stroke-width="1.5"/><path d="M100 97v12" stroke="#c9b9a4" stroke-width="1.5"/>'})]],
+'水べの 鳥':[
+['magamo','まがも','おすの 頭は、つやつやの 緑色。',duck({c:'#cfd3d1',wing:'#9aa3a3',h:'#1f7a55',bc:'#e8c132',chest:'#7a4632',x:'<path d="M37 142Q54 150 76 142" fill="none" stroke="#fff" stroke-width="6"/>',e:'#fff'})],
+['kogamo','こがも','名前の とおり、小さな かもの なかま。',duck({c:'#b9bcb8',wing:'#8d938f',h:'#a5532c',bc:'#33302c',chest:'#e0cfae',x:'<path d="M46 100Q62 90 78 104Q82 122 72 128Q58 118 46 100Z" fill="#1f7a55"/>',e:'#fff'})],
+['kinkuro','きんくろはじろ','頭の 後ろに、たれた かざり羽が ある。',duck({c:'#fff',wing:'#2f2c30',h:'#2f2c30',bc:'#8fb0c4',chest:'#2f2c30',x:'<path d="M74 92Q96 96 98 122Q84 118 76 108Z" fill="#2f2c30"/>',e:'#fff'})],
+['hoshihajiro','ほしはじろ','水に もぐって、水草や 貝を さがす。',duck({c:'#c4c8c8',wing:'#a7adad',h:'#a8482a',bc:'#4a5560',chest:'#2f2c30',e:'#fff'})],
+['oban','おおばん','黒い 体に、白い くちばしと おでこ。',duck({c:'#3b3c44',wing:'#2b2c33',h:'#26272d',bc:'#fff',x:'<path d="M38 112Q38 94 54 90Q58 100 46 112Z" fill="#fff"/>',beak:'M42 104L20 114L42 118Z',e:'#fff'})],
+['ban','ばん','赤い くちばしの 先だけが 黄色い。',duck({c:'#4a4a44',wing:'#5f4a38',h:'#2f3236',bc:'#d23b2c',x:'<path d="M38 112Q38 94 54 90Q58 100 46 112Z" fill="#d23b2c"/>',beak:'M42 104L18 114L42 118Z',x2:'<path d="M28 110L18 114L28 116Z" fill="#f2c632"/>',e:'#fff'})],
+['kaitsuburi','かいつぶり','水草を 集めて、水に うかぶ 巣を 作る。',duck({c:'#6b4a38',wing:'#533828',h:'#33272a',bc:'#33272a',x:'<path d="M44 124Q62 116 78 122Q80 140 72 148H42Z" fill="#b2452a"/>',beak:'M42 106L20 114L42 117Z',x2:'<circle cx="41" cy="113" r="4" fill="#f2e6a0"/>',e:'#fff'})],
+['yurikamome','ゆりかもめ','冬は 白い 頭。夏に なると 黒くなる。',duck({c:'#fff',wing:'#b7c4cb',h:'#fff',bc:'#d23b2c',beak:'M42 107L18 113L42 117Z',x:'<circle cx="74" cy="112" r="5" fill="#4a4a50"/><path d="M152 138L186 122L172 146Z" fill="#33302c"/>'})],
+['magan','まがん','むれで V字に ならんで 飛ぶ。',duck({c:'#8f7a66',wing:'#6d5a4a',h:'#7d6654',bc:'#e79a7a',x:'<path d="M40 104Q42 92 52 92Q50 106 42 116Z" fill="#fff"/>'})],
+['pelican','ペリカン','のどの 大きな ふくろで 魚を すくう。',swim({c:'#fff',wing:'#f0dcd6',neck:'<path d="M58 154Q30 128 50 98Q62 78 56 58" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="58" cy="54" r="18" fill="#fff"/><path d="M46 56Q8 78 8 98Q36 112 52 70Z" fill="#f2b04a"/><path d="M46 50L6 96L50 66Z" fill="#e58a4a"/>'+eye(60,50)})],
+['aosagi','あおさぎ','日本で いちばん 大きい さぎの なかま。',wade({c:'#a9b6bf',wing:'#7f909d',neck:'#e4e8ea',h:'#fff',leg:'#7a5a44',bc:'#e0a02f',x:'<path d="M66 20Q88 12 110 30Q88 28 76 26Z" fill="#33404c"/>'})],
+['tancho','たんちょう','北海道に くらす つる。頭の てっぺんが 赤い。',wade({c:'#fff',wing:'#eef0ee',neck:'#33302c',h:'#fff',leg:'#33302c',bc:'#8d9a6a',back:'<path d="M130 104Q176 112 178 154Q150 150 126 132Z" fill="#33302c"/>',x:'<path d="M61 24Q72 10 83 22Q72 26 61 24Z" fill="#d23b2c"/>'})],
+['kounotori','こうのとり','くちばしを カタカタ 鳴らして あいさつする。',wade({c:'#fff',wing:'#33302c',leg:'#d9532f',bc:'#33302c',beak:'M62 22L14 40L63 39Z',x:'<circle cx="68" cy="30" r="9" fill="#e8907c"/>'})],
+['toki','とき','羽の うらは、うすい ピンクの「とき色」。',wade({c:'#fbeae4',wing:'#f3b9a6',leg:'#c8382c',bc:'#33302c',beak:'M62 24Q30 26 22 58Q34 42 62 38Z',back:'<path d="M80 26Q106 30 104 58Q90 50 78 40Z" fill="#fbeae4"/>',x:'<circle cx="68" cy="30" r="11" fill="#d23b2c"/>',x2:'<path d="M27 46L22 58L30 48Z" fill="#d23b2c"/>',e:'#fff'})],
+['flamingo','フラミンゴ','食べ物の 色の おかげで、体が ピンクに なる。',wade({c:'#f39a94',wing:'#e8756f',leg:'#e8756f',bc:'#fbe6dc',beak:'M62 24Q42 26 40 46L50 52Q50 40 63 38Z',x2:'<path d="M41 40L40 47L50 52L50 43Z" fill="#33302c"/>'})]],
+'森と 野の 鳥':[
+['konohazuku','このはずく','「ブッポウソウ」と 鳴く 小さな ふくろう。',AN0('fukurou').replaceAll('#8c6f58','#a5764a').replaceAll('#6b523f','#7d5432').replace('<path d="M50 100','<path d="M62 62L58 22L88 46ZM138 62L142 22L112 46Z" fill="#7d5432"/><path d="M50 100')],
+['shirofukurou','しろふくろう','寒い 北の 地方で くらす、白い ふくろう。',AN0('fukurou').replaceAll('#8c6f58','#fff').replaceAll('#6b523f','#e2e8ea').replaceAll('#e8d8bf','#f4f7f7').replaceAll('#f3e7d3','#eef3f3').replace('stroke="#fff" stroke-width="3"','stroke="#b9c4c8" stroke-width="3"')],
+['suzume','すずめ','白い ほおに、黒い もようが ある。',bird({c:'#a8703f',b:'#efe4d4',wing:'#7d5230',cap:'#8a4a2a',cheek:'#fff',x:pts('#33302c',[86,89,5])+'<path d="M54 86Q62 88 66 98Q58 100 55 92Z" fill="#33302c"/><path d="M112 106L142 124M108 114L136 132" stroke="#e6cfa8" stroke-width="4"/>'})],
+['shijukara','しじゅうから','むねに ネクタイのような 黒い 線が ある。',bird({c:'#8fa86a',b:'#fff',wing:'#7f95a6',cap:'#2b2c33',cheek:'#fff',x:'<path d="M56 86Q66 104 84 122Q92 138 100 150L88 149Q74 124 57 100Z" fill="#2b2c33"/>',e:'#fff'})],
+['mejiro','めじろ','花の みつが 大好き。目の まわりが 白い。',bird({c:'#9cb83f',b:'#f2ecd8',wing:'#7c9a30',x:'<circle cx="71" cy="75" r="11" fill="#fff"/><path d="M56 88Q66 98 78 96L62 106Z" fill="#e6d04a"/>'})],
+['uguisu','うぐいす','春に なると「ホーホケキョ」と 鳴く。',bird({c:'#8d8a5c',b:'#e6e0cc',wing:'#757247',x:'<path d="M58 68Q74 58 94 68" fill="none" stroke="#e6e0cc" stroke-width="4"/>'})],
+['tsubame','つばめ','春に 南の 国から 来て、どろで 巣を 作る。',bird({c:'#27355c',b:'#fff',wing:'#1b2747',tail:'<path d="M122 120L190 150L144 138L182 174L112 138Z" fill="#1b2747"/>',x:'<path d="M54 74Q58 98 74 98Q80 88 70 84Z" fill="#b8472c"/>',beak:'M54 72L42 78L55 82Z',e:'#fff'})],
+['hakusekirei','はくせきれい','長い しっぽを 上下に ふりながら 歩く。',bird({c:'#8b959b',b:'#fff',wing:'#5f6a72',cap:'#2b2c33',cheek:'#fff',tl:192,ty:150,x:'<path d="M58 94Q66 118 88 112Q86 98 74 96Z" fill="#2b2c33"/><path d="M54 74L90 80" stroke="#2b2c33" stroke-width="3"/>'})],
+['hiyodori','ひよどり','「ヒーヨ、ヒーヨ」と にぎやかに 鳴く。',bird({c:'#8d969c',b:'#c3c9cc',wing:'#6b6661',tl:184,ty:166,x:'<ellipse cx="86" cy="86" rx="9" ry="7" fill="#a05a38"/><path d="M84 50L112 42L104 58Z" fill="#8d969c"/>'})],
+['kijibato','きじばと','「デデッ ポッポー」と 鳴く はと。',bird({c:'#a08a86',b:'#cbb5ae',wing:'#8a6a52',tl:182,x:'<path d="M92 84L108 88M90 90L106 95" stroke="#4a6a90" stroke-width="4"/><path d="M114 104L128 112M124 118L142 124M112 114L124 126" stroke="#d99a5a" stroke-width="4"/>',leg:'#c8584a'})],
+['ooruri','おおるり','おすは るり色。すんだ 声で 鳴く。',bird({c:'#2a62b8',b:'#fff',wing:'#1e4a92',x:'<path d="M53 78Q56 112 84 110Q84 92 72 86Z" fill="#1b2747"/>',e:'#fff'})],
+['kibitaki','きびたき','むねの オレンジ色と 黄色が あざやか。',bird({c:'#2b2c30',b:'#f2c632',wing:'#1f2024',x:'<path d="M57 90Q60 112 78 116Q84 104 76 94Z" fill="#ee8a2c"/><path d="M58 68Q70 60 86 66" fill="none" stroke="#f2c632" stroke-width="5"/><path d="M112 106L132 112" stroke="#fff" stroke-width="7"/>',e:'#fff'})],
+['jobitaki','じょうびたき','冬に 日本へ わたってくる 小さな 鳥。',bird({c:'#4a4a4c',b:'#e07a2c',wing:'#3a3432',cap:'#c9d0d2',x:'<path d="M112 108L130 116L118 120Z" fill="#fff"/>',tail:'<path d="M126 122L172 164L152 170L112 136Z" fill="#c9602a"/>',e:'#fff'})],
+['yamagara','やまがら','木の実を あちこちに かくして おく。',bird({c:'#77858f',b:'#c8683a',wing:'#5f6d78',cap:'#2b2c33',cheek:'#f6e6c8',x:'<path d="M56 88Q62 102 74 104L66 92Z" fill="#2b2c33"/>',e:'#fff'})],
+['enaga','えなが','くもの 糸と こけで、ふくろの 巣を 作る。',bird({c:'#fff',b:'#fff',wing:'#4a4244',tl:194,ty:140,x:'<path d="M66 58Q90 46 114 70L112 82Q90 60 66 58Z" fill="#33302c"/><path d="M116 84Q138 94 144 112Q126 108 112 96Z" fill="#dba0a0"/>',beak:'M53 74L45 78L54 81Z'})],
+['kiji','きじ','日本の 国鳥。おすは「ケーン」と 鳴く。',bird({c:'#1f6a55',b:'#26457a',wing:'#8a7a5a',tail:'<path d="M124 116L198 142L192 150L112 138Z" fill="#a8946a"/><path d="M140 124L136 138M156 128L152 142M172 134L169 146" stroke="#4a3f2c" stroke-width="4"/>',x:'<ellipse cx="72" cy="76" rx="16" ry="13" fill="#d23b2c"/><path d="M108 104L144 126M106 112L132 130" stroke="#d9cda8" stroke-width="4"/>',bc:'#d9cda8',e:'#fff'})],
+['karasu','はしぶとがらす','とても かしこく、人の 顔も おぼえる。',bird({c:'#2b2c36',b:'#22232c',wing:'#1a1b23',tl:184,beak:'M54 64Q32 64 24 82L55 86Z',bc:'#15161c',leg:'#15161c',e:'#fff'})],
+['mozu','もず','つかまえた 虫などを、木の 枝に さしておく。',bird({c:'#9a9488',b:'#f0dcc2',wing:'#4a4038',cap:'#b8683a',x:'<path d="M54 76L98 80L92 88L56 84Z" fill="#33302c"/>',beak:'M54 68Q38 70 36 84L55 82Z',e:'#fff'})],
+['raicho','らいちょう','高い 山に すみ、冬は まっ白に なる。',bird({c:'#fff',b:'#fff',wing:'#e8eded',tail:'<path d="M126 122L166 150L148 160L112 138Z" fill="#33302c"/>',x:'<path d="M60 62Q70 54 82 62" fill="none" stroke="#d23b2c" stroke-width="6" stroke-linecap="round"/>',leg:'#fff'})]],
+'魚':[
+['koi','こい','口の ひげで、食べ物を さがす。',fish({c:'#7a6a42',b:'#d9c48a',fin:'#5d5030',x:'<path d="M26 104L20 118M32 106L30 122" stroke="#5d5030" stroke-width="4" stroke-linecap="round"/>'+pts('#5d5030',[90,86,3],[106,84,3],[122,88,3],[98,96,3],[114,97,3],[134,95,3])})],
+['nishikigoi','にしきごい','もようは 1ぴきずつ ちがう。',fish({c:'#fff',b:'#f6efe8',fin:'#f3ddd2',x:'<path d="M34 86Q52 66 72 72Q74 92 56 94Q42 96 34 86ZM86 72Q108 66 124 78Q122 100 104 98Q88 94 86 72ZM134 84L156 92L140 106Q130 98 134 84Z" fill="#d9482c"/><path d="M78 100Q88 96 92 108Q84 114 78 100Z" fill="#33302c"/><path d="M26 104L20 118" stroke="#d9bfae" stroke-width="4" stroke-linecap="round"/>'})],
+['funa','ふな','こいに にているけれど、ひげが ない。',fish({c:'#8f8c74',b:'#d8d4bc',fin:'#6d6a54',h:1.12})],
+['medaka','めだか','小川や 田んぼで、むれに なって 泳ぐ。',fish({c:'#c9b58a',b:'#f4ead0',fin:'#e3d5b0',h:.66,r:-10,x:'<path d="M70 92H156" stroke="#8a7a54" stroke-width="3"/>'})],
+['ayu','あゆ','川の 石に ついた 藻を 食べる。',fish({c:'#8c9a62',b:'#eef0de',fin:'#c9b45a',h:.68,x:'<ellipse cx="82" cy="98" rx="8" ry="12" fill="#e8c132"/>'})],
+['yamame','やまめ','体の 横に、小判のような もようが ならぶ。',fish({c:'#a8926a',b:'#f3ead6',fin:'#c98a5a',h:.8,x:'<g fill="#5f6d78"><ellipse cx="84" cy="97" rx="6" ry="14"/><ellipse cx="102" cy="97" rx="6" ry="14"/><ellipse cx="120" cy="97" rx="5.5" ry="13"/><ellipse cx="138" cy="97" rx="5" ry="10"/></g>'+pts('#33302c',[80,76,2.5],[96,74,2.5],[112,76,2.5],[128,79,2.5])})],
+['iwana','いわな','夏でも 水が 冷たい 川の 上流に すむ。',fish({c:'#5f6650',b:'#e9b27a',fin:'#d98a4a',h:.76,x:pts('#fff3d2',[78,80,3.5],[92,76,3],[106,82,3.5],[120,79,3],[134,86,3.5],[86,92,3],[100,94,3.5],[116,92,3],[130,97,3],[148,94,3])})],
+['nijimasu','にじます','体の 横に、にじ色の 帯が ある。',fish({c:'#7f9a86',b:'#eef0e6',fin:'#7f9a86',h:.82,x:'<path d="M66 96Q110 88 162 96Q112 108 66 104Z" fill="#e57f8a"/>'+pts('#33302c',[80,78,2.5],[94,74,2.5],[108,78,2.5],[122,80,2.5],[136,86,2.5],[100,86,2.5],[116,88,2.5])})],
+['namazu','なまず','夜に 動き出す。長い ひげが じまん。',fish({c:'#5a5648',b:'#cfc8ae',fin:'#48443a',h:.9,r:-8,x:'<path d="M30 92Q10 84 8 62M30 104Q14 112 12 134" fill="none" stroke="#48443a" stroke-width="5" stroke-linecap="round"/>'})],
+['dojo','どじょう','口の まわりに 10本の ひげが ある。',eel({c:'#a58a54',b:'#ead9ac',w:24,x:pts('#6d5630',[62,72,3],[80,72,3],[98,86,3],[116,102,3],[134,106,3],[152,102,3])+'<path d="M26 94L14 98M27 99L18 108M31 103L28 114" stroke="#a58a54" stroke-width="3" stroke-linecap="round"/>'})],
+['unagi','うなぎ','遠い 南の 海で 生まれて、川へ やってくる。',eel({c:'#3f473e',b:'#dfe0c8',w:27,e:'#fff',x:'<path d="M72 60Q92 62 112 88T166 92" fill="none" stroke="#59644f" stroke-width="5" stroke-linecap="round"/>'})],
+['wakasagi','わかさぎ','冬の 湖の「氷の あなつり」で 有名。',fish({c:'#b9c6bd',b:'#fff',fin:'#d5dedb',h:.58,x:'<path d="M66 96H160" stroke="#eef6f4" stroke-width="7"/>'})]],
+'かえる・かめ・いもり':[
+['tonosama','とのさまがえる','せなかの まんなかに、すっと 線が ある。',frog('#5c7a34','#86a344','#f4f2dc','<path d="M100 70V92" stroke="#e6e08a" stroke-width="6"/>'+pts('#3f5424',[66,98,5],[134,98,5],[84,82,4],[116,82,4],[62,128,6],[138,128,6]))],
+['hikigaeru','ひきがえる','ジャンプは にがて。のしのし 歩く。',frog('#75563a','#94704c','#e3d2b0',pts('#6b4d32',[64,96,5],[136,96,5],[88,78,4],[112,78,4],[78,92,3],[122,92,3],[62,130,5],[138,130,5],[68,146,4],[132,146,4]))],
+['akagaeru','にほんあかがえる','まだ 寒い 冬の おわりに、卵を うむ。',frog('#a8583a','#c9764c','#fbeedd','<path d="M54 92L76 102M146 92L124 102" stroke="#6d3a26" stroke-width="7" stroke-linecap="round"/>')],
+['kusagame','くさがめ','こうらに 3本の すじが もりあがっている。',turtle({c:'#4a4238',s:'#6d6a48',b:'#8a7a4e',x:'<path d="M44 150Q56 108 96 104Q136 108 146 150M40 164Q60 128 96 124Q132 128 150 164" fill="none" stroke="#2f2a24" stroke-width="5"/><path d="M158 140L184 138" stroke="#d9d08a" stroke-width="3"/>'})],
+['suppon','すっぽん','こうらが やわらかく、鼻先が 長い。',turtle({c:'#7d8464',s:'#8f9672',b:'#e3dcc0',t:112,head:'M142 156Q144 118 166 112L184 120L198 124L196 131L184 134Q174 150 150 166Z',x:pts('#666c50',[62,142,4],[86,128,4],[112,130,4],[132,144,4],[98,148,4])})],
+['imori','あかはらいもり','足や しっぽが なくなっても、また 生えてくる。',newt({c:'#3b3533',b:'#d9482c',w:22,lw:9,hw:22,e:'#fff'})],
+['oosanshouo','おおさんしょううお','世界でも とくに 大きい、水べの 両生類。',newt({c:'#6d5a48',b:'#8f7a62',w:36,lw:15,hw:34,x:pts('#463a2e',[84,132,5],[104,134,6],[126,120,5],[150,108,5],[46,86,4],[30,112,4],[64,116,4])})]],
+'虫と 小さな 生きもの':[
+['shiokara','しおからとんぼ','おすは 白い 粉を ふいたような 水色。',dragon({c:'#8fb6cc',h:'#3f6f8f',t:'#6f98b0',e:'#fff'})],
+['oniyanma','おにやんま','日本で いちばん 大きい とんぼ。',dragon({c:'#26262a',st:'#f2d432',h:'#2f9a6a',t:'#3a3a30',w:12,e:'#fff'})],
+['itotombo','いととんぼ','糸のように 細い。羽を とじて とまる。',dragon({c:'#3a9ac4',h:'#2f7fa8',w:5,fold:1,e:'#fff'})],
+['monshiro','もんしろちょう','キャベツの なかまの 葉に 卵を うむ。',fly({c:'#fbfbf4',c2:'#f4f2dc',p:pts('#4a4a4a',[54,70,6],[62,132,4])+'<path d="M20 44Q32 38 44 44L24 60Z" fill="#4a4a4a"/>'})],
+['ageha','あげはちょう','よう虫は、みかんの なかまの 葉を 食べる。',fly({c:'#33302c',sw:1,p:'<path d="M88 94L40 52M84 100L28 68M80 104L26 84M84 116L56 134M88 124L66 148" stroke="#f3e6a0" stroke-width="8" stroke-linecap="round"/>'+pts('#4a8ab8',[52,150,4],[62,154,4])+pts('#e07a2c',[76,148,5])})],
+['aosuji','あおすじあげは','黒い 羽に、すきとおる 青い 帯。',fly({c:'#2b2a2e',p:'<path d="M28 56Q56 84 76 138" fill="none" stroke="#4fc0c8" stroke-width="13" stroke-dasharray="13 4"/>'})],
+['oomurasaki','おおむらさき','日本の 国蝶。おすの 羽は むらさき色。',fly({c:'#4a3a34',p:'<path d="M98 102Q66 50 38 58Q34 84 96 108ZM96 112Q62 114 58 136Q66 148 92 128Z" fill="#6a4fb0"/>'+pts('#fff',[36,62,4],[50,76,4],[64,68,3.5],[62,130,4],[74,120,3.5])+pts('#e8608a',[62,148,4.5])})],
+['asagimadara','あさぎまだら','海を こえて、とても 長い 旅を する。',fly({c:'#33302c',c2:'#8a4a2c',p:'<path d="M88 96L44 58M82 104L32 76M70 78L34 52M84 118L58 128M88 126L68 146" stroke="#a9dcd8" stroke-width="10" stroke-linecap="round"/>'})],
+['kabuto','かぶとむし','夏の 夜、木の しるを なめに 集まる。',bug({c:'#6b3324',n:'#54261a',h:'#3f1c14',horn:'<path d="M100 66V28M100 34L80 14M100 34L120 14M84 18L74 20M116 18L126 20" fill="none" stroke="#3f1c14" stroke-width="8" stroke-linecap="round"/>',e:'#fff'})],
+['kuwagata','のこぎりくわがた','りっぱな 大あごは、おすの しるし。',bug({c:'#4a2a22',n:'#3a201a',h:'#2c1814',w:36,horn:'<path d="M84 64Q56 44 76 12M116 64Q144 44 124 12" fill="none" stroke="#2c1814" stroke-width="9" stroke-linecap="round"/><path d="M68 40L78 42M132 40L122 42" stroke="#2c1814" stroke-width="5"/>',e:'#fff'})],
+['tentou','ななほしてんとう','せなかの 星は 7つ。アブラムシを 食べる。',bug({c:'#d9382c',n:'#26262a',h:'#26262a',w:52,x:pts('#26262a',[100,112,8],[72,126,8],[128,126,8],[66,152,7],[134,152,7],[86,146,7],[114,146,7])+pts('#fff',[78,96,5],[122,96,5]),e:'#fff'})],
+['hotaru','げんじぼたる','おしりの 光で、なかまに 合図を 送る。',bug({c:'#2b2a2e',n:'#d9574a',h:'#26262a',w:30,back:'<circle cx="100" cy="172" r="34" fill="#f4f08a" opacity=".45"/>',x:'<path d="M74 156Q100 170 126 156Q118 180 100 180Q82 180 74 156Z" fill="#f4f08a"/>',e:'#fff'})],
+['gengorou','げんごろう','羽の 下に 空気を ためて、水に もぐる。',bug({c:'#3a4a38',n:'#3a4a38',h:'#2f3c2e',w:46,l:46,x:'<ellipse cx="100" cy="134" rx="43" ry="43" fill="none" stroke="#d9b85a" stroke-width="5"/>',leg:'#7a5a34',e:'#fff'})],
+['katatsumuri','かたつむり','陸で くらす、まき貝の なかま。',land+'<path d="M28 172Q30 150 52 150H150Q184 152 188 174Q100 184 28 172Z" fill="#d9c08a"/><path d="M34 168Q24 128 44 112Q66 108 66 134L74 160Z" fill="#d9c08a"/><path d="M42 116L30 88M54 114L56 84" stroke="#d9c08a" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="86" r="5" fill="#4a3f2c"/><circle cx="56" cy="82" r="5" fill="#4a3f2c"/><circle cx="118" cy="116" r="46" fill="#b0713f"/><path d="M118 116q0-10 10-10q14 2 13 17q-3 20-25 19q-26-4-24-30q5-30 38-28q34 6 32 40" fill="none" stroke="#6d4224" stroke-width="7" stroke-linecap="round"/>'+eye(48,130)],
+['sawagani','さわがに','一生を きれいな 川の そばで すごす。',land+'<g stroke="#b8432a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 138L30 128L18 148M58 150L32 150L24 168M64 160L42 170M140 138L170 128L182 148M142 150L168 150L176 168M136 160L158 170M66 122L42 96M134 122L158 96"/></g><path d="M42 98Q14 88 22 58Q34 62 38 76Q42 56 58 58Q66 86 42 98ZM158 98Q186 88 178 58Q166 62 162 76Q158 56 142 58Q134 86 158 98Z" fill="#d9583a"/><path d="M84 112V92M116 112V92" stroke="#b8432a" stroke-width="5"/><ellipse cx="100" cy="140" rx="52" ry="36" fill="#d9583a"/><path d="M88 152q12 10 24 0" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round"/>'+eye(80,134)+eye(120,134)]]
+};
+/* 図鑑の順番（ぜんぶで100種類） */
+const HEAD={'どうぶつ':['kitsune','usagi','tanuki','kuma','shika','kawauso'],'水べの 鳥':['karugamo','hakucho','oshidori','sagi','kawasemi'],'森と 野の 鳥':['fukurou'],'魚':[],'かえる・かめ・いもり':['kame','kaeru'],'虫と 小さな 生きもの':['tombo']};
+const AN=Object.entries(SP).flatMap(([gr,a])=>[...HEAD[gr].map(i=>BASE.find(b=>b[0]===i)),...a].map(x=>[...x,gr])).map(([id,n,d,g,gr])=>({id,n,d,gr,svg:`<svg viewBox="0 0 200 200" role="img" aria-label="${n}">${g}</svg>`}));
+
+/* ---------- 音 ---------- */
+let ac,mst,nz,lp,lock;
+const wakeUp=async()=>{try{if(ac&&!lock&&document.visibilityState==='visible'){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}}catch{}};
+document.addEventListener('visibilitychange',wakeUp);
+function unlock(){
+ if(!ac)try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=S.vol;mst.connect(ac.destination);
+  const b=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*7}
+  for(let i=0,m=ac.sampleRate>>1;i<m;i++){const f=i/m;d[i]=d[i]*f+d[d.length-m+i]*(1-f)}
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=3.5;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;nz=ac.createGain();nz.gain.value=0;s.connect(lp).connect(nz).connect(mst);s.start();musicInit();
+  /* iPadなどで後から自動で話せるよう、最初のタップで音声も起こす */
+  if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+ }catch{ac=null}
+ ac?.resume?.();wakeUp();decodeAll();$('on').hidden=!!ac;
+}
+function bell(f=523){if(!ac)return;[[1,.32,5],[2.01,.12,3.4],[2.99,.06,2]].forEach(([m,g,t])=>{const o=ac.createOscillator(),a=ac.createGain(),c=ac.currentTime;o.frequency.value=f*m;a.gain.setValueAtTime(0,c);a.gain.linearRampToValueAtTime(g,c+.02);a.gain.exponentialRampToValueAtTime(.0004,c+t);o.connect(a).connect(mst);o.start();o.stop(c+t)})}
+/* 音楽はその場で合成するオリジナル。1小節5秒、4つの和音をくり返す */
+let mg,verb,bar=0,barAt=0,preview=0,mOn=false;
+const CH=[[48,55,60,64,67,71],[45,52,60,64,67,72],[41,53,57,60,64,69],[43,50,59,62,67,69]],TUNE=[[4,null,3,5,null,4,null,2],[5,null,4,null,3,null,4,null],[3,null,5,null,4,3,null,2],[4,null,null,3,5,null,3,null]];
+function musicInit(){
+ mg=ac.createGain();mg.gain.value=0;mg.connect(mst);
+ const n=ac.sampleRate*3,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+ verb=ac.createConvolver();verb.buffer=b;const w=ac.createGain();w.gain.value=.5;verb.connect(w).connect(mg);
+}
+function note(m,t,type,g,att,len,cut){const o=ac.createOscillator(),a=ac.createGain(),f=ac.createBiquadFilter();o.type=type;o.frequency.value=440*2**((m-69)/12);o.detune.value=Math.random()*8-4;f.type='lowpass';f.frequency.value=cut;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+att);a.gain.exponentialRampToValueAtTime(.0002,t+len);o.connect(f).connect(a);a.connect(mg);a.connect(verb);o.start(t);o.stop(t+len+.05)}
+function music(){
+ if(!ac||!mg)return;const on=(ses&&!ses.done||preview>ac.currentTime)&&!['wave','none'].includes(S.music);
+ if(on&&!mOn){bar=0;barAt=ac.currentTime+.15}mOn=on;if(!on)return;
+ if(barAt<ac.currentTime-1)barAt=ac.currentTime+.1;
+ while(barAt<ac.currentTime+2){const c=CH[bar%4],t=barAt,k=S.music;
+  (k==='pad'?c.slice(0,5):c.slice(0,4)).forEach(m=>note(m,t,'triangle',k==='pad'?.075:.04,1.8,7.5,k==='pad'?900:600));
+  if(k==='box')TUNE[bar%4].forEach((i,j)=>{if(i!==null&&(bar<4||Math.random()>.2)){const u=t+j*.625;note(c[i]+12,u,'sine',.13,.008,2.6,6000);note(c[i]+36,u,'sine',.018,.004,.9,9000)}});
+  if(k==='harp')[0,1,2,3,4,5,4,3].forEach((i,j)=>note(c[i]+(bar%2?12:0),t+j*.625+Math.random()*.02,'triangle',.1,.012,3.2,1800));
+  if(k==='pad')note(c[4]+12,t+2.5,'sine',.05,1.2,5,3000);
+  bar++;barAt+=5}
+}
+/* 声：やさしい声（Claudeの声）→ 使えない場所では端末の声。先生の声は録音を再生 */
+let softOff=0,tts=null,said=0,spk=0,src=null;window.claude?.use?.('tts').then(t=>{tts=t;t?.onState?.(({state})=>spk=state==='speaking'?Infinity:0)}).catch(()=>{});
+const RANK=[/natural|nanami|enhanced|premium|拡張|プレミアム/i,/google/i,/o-?ren|kyoko/i],jaVoice=()=>{const v=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja/i.test(v.lang)),k=x=>{const i=RANK.findIndex(q=>q.test(x.name));return i<0?9:i};return v.sort((a,b)=>k(a)-k(b))[0]};
+function hush(){said++;window.speechSynthesis?.cancel();try{tts?.stop?.()?.catch?.(()=>{})}catch{}try{src?.stop()}catch{}src=null;spk=0}
+function devSay(s){if(!('speechSynthesis'in window))return;const v=jaVoice();plain(s).split(/(?<=[。、])/).forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='ja-JP';if(v)u.voice=v;u.rate=+S.vs;u.pitch=.96;u.volume=S.vol;speechSynthesis.speak(u)})}
+function say(s,how=S.vm){
+ if(how==='off'||!ac)return;
+ if(how==='mine'){hush();const b=bufs[plain(s)];if(b)playBuf(b);return}
+ if(how==='soft'&&tts&&Date.now()>softOff){window.speechSynthesis?.cancel();try{src?.stop()}catch{}const id=++said,t0=Date.now();
+  return tts.speak(plain(s),{voice:S.vt,rate:+S.vs}).then(()=>'ok',e=>{const c=String(e?.code||e?.name||'error');if(id!==said)return'replaced';if(Date.now()-t0<4000&&c!=='viewer_stopped'){softOff=Date.now()+180000;devSay(s)}return c})}
+ hush();devSay(s)}
+/* 録音の保存（この端末の中だけ） */
+const bufs={},blobs={};let idb;
+const store=(m,f)=>new Promise((ok,no)=>{const go=()=>{const q=f(idb.transaction('v',m).objectStore('v'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)};if(idb)return go();const o=indexedDB.open('mizuumi-voice',1);o.onupgradeneeded=()=>o.result.createObjectStore('v');o.onsuccess=()=>{idb=o.result;go()};o.onerror=()=>no(o.error)});
+const loaded=(async()=>{try{const k=await store('readonly',o=>o.getAllKeys());for(const x of k)blobs[x]=await store('readonly',o=>o.get(x))}catch{}})();
+async function decode(k){if(!ac||!blobs[k])return;try{const b=await ac.decodeAudioData(await blobs[k].arrayBuffer()),d=b.getChannelData(0);let i=0,pk=0;while(i<d.length&&Math.abs(d[i])<.015)i++;for(let j=0;j<d.length;j+=3)pk=Math.max(pk,Math.abs(d[j]));bufs[k]={b,at:Math.max(0,i/b.sampleRate-.12),g:Math.min(6,.75/(pk||1))};return true}catch{return false}}
+const decodeAll=()=>loaded.then(()=>Promise.all(Object.keys(blobs).filter(k=>!bufs[k]).map(decode)));
+function playBuf(x){src=ac.createBufferSource();const a=ac.createGain();a.gain.value=x.g;src.buffer=x.b;src.connect(a).connect(mst);spk=Date.now()+(x.b.duration-x.at)*1000;src.start(0,x.at)}
+const talking=()=>spk>Date.now()||window.speechSynthesis?.speaking;
+
+/* ---------- 呼びかけの台本 ---------- 1まわり10秒：[秒, ことば] */
+/* 各メニュー：名前 n、こんな日に w、説明 d、絵 g、せりふ m（1まわり10秒：[秒, ことば]）、b=呼吸のことばを太陽に出す、t=はじめの案内 */
+const ln='fill="none" stroke="#123a40" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"';
+const FX=[-31,-15.5,0,15.5,31],FY=[-6,-31,-38,-31,-18],FB=8,FW=6.2,HAND=`<path d="M-38 30L-37.2 ${FB}${FX.map((x,i)=>`L${x-FW} ${FB}L${x-FW} ${FY[i]}a${FW} ${FW} 0 0 1 ${2*FW} 0L${x+FW} ${FB}`).join('')}L38 24Q36 44 0 44Q-34 44 -38 30Z" fill="#f3c9a4" ${ln.replace('fill="none"','').replace('4.5','3')}/>`;
+const FLOWER=`<path d="M0 8V42M0 30q14-4 17-14" ${ln.replace('#123a40','#2c6b5c')}/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-22" rx="9.5" ry="13" fill="#e8806a" transform="rotate(${a} 0 -8)"/>`).join('')}<circle cy="-8" r="8" fill="#f2b632"/>`,CANDLE='<path d="M-11 4H11V42H-11Z" fill="#7fb5b0"/><path d="M0 4V-6" stroke="#123a40" stroke-width="3"/><path d="M0-40Q15-20 0-7Q-15-20 0-40Z" fill="#e8893a"/><path d="M0-25Q7-15 0-9Q-7-15 0-25Z" fill="#fff"/>';
+const CLOUD='<path d="M-28 16a13 13 0 0 1 1-26a19 19 0 0 1 36-6a15 15 0 0 1 19 15a9 9 0 0 1-2 17Z" fill="#8fbfc4"/>',BODY=c=>`<circle cy="-24" r="12" fill="${c}"/><path d="M-30 36Q-30-6 0-6Q30-6 30 36Z" fill="${c}"/>`,HEART='<path d="M0 32Q-38 6-30-14Q-18-34 0-14Q18-34 30-14Q38 6 0 32Z" fill="#e8806a"/>';
+const MENU={
+iki:{n:'ゆっくり呼吸',w:'いつでも',d:'鼻からすって、口から長くはく',b:1,g:`<path d="M-36-12H10a11 11 0 1 0-11-11M-36 4H26a11 11 0 1 1-11 11M-36 20H-4a9 9 0 1 1-9 9" ${ln}/>`,m:[
+ [[0,'{鼻|はな}から、 すーっと すって。'],[4,'{口|くち}から、 ふーっと はいて。']],[[0,'おなかを ふくらませて、 すって。'],[4,'ほそーく、 ながーく はいて。']],[[0,'もう いちど、 すって。'],[4,'{肩|かた}の {力|ちから}を ぬいて、 はいて。']]]},
+hana:{n:'花と ろうそく',w:'はじめての日に',d:'花をかいで、ろうそくをそっとゆらす',b:1,g:FLOWER,m:[
+ [[0,'きれいな {花|はな}が あります。 {香|かお}りを すって。'],[4,'ろうそくの {火|ひ}を、 ふーっと ゆらして。']],[[0,'もう いちど、 いい {香|かお}りを すって。'],[4,'{火|ひ}が {消|き}えないくらい、 そーっと はいて。']],[[0,'{胸|むね}いっぱいに、 {香|かお}りを すって。'],[4,'ゆらゆら、 ながーく はいて。']]]},
+yubi:{n:'ゆびなぞり呼吸',w:'そわそわする日に',d:'指をのぼってすって、おりてはく',b:1,g:HAND,t:'かた{手|て}を ひらいて、 {指|ゆび}で なぞる じゅんびを します。',m:[
+ [[0,'おや{指|ゆび}を のぼりながら、 すって。'],[4,'ゆっくり おりながら、 はいて。']],[[0,'{人|ひと}さし{指|ゆび}を のぼって、 すって。'],[4,'おりながら、 はいて。']],[[0,'なか{指|ゆび}を のぼって、 すって。'],[4,'すーっと おりて、 はいて。']],[[0,'くすり{指|ゆび}を のぼって、 すって。'],[4,'おりながら、 はいて。']],[[0,'こ{指|ゆび}を のぼって、 すって。'],[4,'ゆっくり おりて、 はいて。']]]},
+karada:{n:'ぎゅっと ストン',w:'体がかたい日に',d:'力を入れて、ふわっとぬく',g:BODY('#e8893a')+`<path d="M-42-2V-26M-49-19L-42-27L-35-19M42-2V-26M35-19L42-27L49-19" ${ln}/>`,m:[
+ [[0,'{肩|かた}を、 ぎゅーっと {上|あ}げて。'],[5,'ストンと おろしましょう。']],[[0,'{手|て}を、 ぎゅーっと にぎって。'],[5,'ふわっと ひらきましょう。']],[[0,'{足|あし}の うらが、 ゆかに ついています。'],[5,'{体|からだ}の おもさを、 いすに あずけましょう。']]]},
+scan:{n:'からだ めぐり',w:'つかれた日に',d:'顔から足まで、じゅんに力をぬく',g:BODY('#7fb5b0')+`<path d="M-40-20H40M-40 4H40M-40 28H40" ${ln} stroke-dasharray="1 9"/>`,m:[
+ [[0,'おでこと ほっぺの {力|ちから}を、 ぬきましょう。'],[5,'{肩|かた}も、 ふわっと らくに。']],[[0,'うでと {手|て}を、 だらんと します。'],[5,'おなかも、 やわらかく。']],[[0,'{足|あし}の {力|ちから}も、 ぬきましょう。'],[5,'{体|からだ} ぜんぶが、 らくに なります。']]]},
+tenohira:{n:'てのひら ぽかぽか',w:'さむい日に',d:'手をこすって、あたたかさを感じる',g:HAND+'<circle cy="22" r="10" fill="#e8806a"/>',m:[
+ [[0,'{両手|りょうて}を、 すりすり こすりましょう。'],[6,'{手|て}を {止|と}めて。']],[[0,'{手|て}のひらの あたたかさを {感|かん}じます。'],[5,'ぽかぽか、 じんじん しているかな。']],[[0,'あたたかい {手|て}を、 おなかに あてましょう。'],[5,'おなかが、 ゆっくり うごいています。']]]},
+oto:{n:'音さがし',w:'にぎやかな日に',d:'まわりの音に耳をすます',g:`<path d="M-30-10H-16L0-26V26L-16 10H-30Z" fill="#7fb5b0"/><path d="M12-12Q20 0 12 12M23-22Q38 0 23 22" ${ln}/>`,m:[
+ [[0,'きこえる {音|おと}を、 そっと さがしてみましょう。']],[[0,'とおくの {音|おと}は きこえますか。']],[[0,'ちかくの {音|おと}は きこえますか。']]]},
+kumo:{n:'雲ながし',w:'考えごとが多い日に',d:'うかんだ考えを雲にのせて見送る',g:CLOUD+`<path d="M-24 32H20M-10 42H32" ${ln}/>`,m:[
+ [[0,'{心|こころ}の {中|なか}に、 {青|あお}い {空|そら}が あります。']],[[0,'{考|かんが}えごとが うかんだら、 {雲|くも}に のせましょう。']],[[0,'{雲|くも}は、 ゆっくり ながれて いきます。']]]},
+yama:{n:'どっしり 山',w:'発表や テストの前に',d:'山になったつもりで、どっしりすわる',g:'<path d="M-44 34L-8-32L12 4L20-8L44 34Z" fill="#3f7f7d"/><path d="M-8-32L-20-10L-10-14L-3-8L3-12Z" fill="#fff"/>',m:[
+ [[0,'{大|おお}きな {山|やま}に なった つもりで すわります。']],[[0,'{風|かぜ}が ふいても、 {山|やま}は どっしり しています。']],[[0,'あなたの {中|なか}にも、 しずかな {山|やま}が あります。']]]},
+kimochi:{n:'気持ちの お天気',w:'もやもやする日に',d:'いまの気持ちに、そのまま気づく',g:'<circle cx="12" cy="-14" r="17" fill="#f2b632"/>'+CLOUD.replace('<path','<path transform="translate(-4 12)"'),m:[
+ [[0,'いまの {気持|きも}ちは、 どんな お{天気|てんき}かな。']],[[0,'{晴|は}れでも、 くもりでも、 {雨|あめ}でも、 だいじょうぶ。']],[[0,'そのままの {気持|きも}ちに、 {気|き}づくだけで いいですよ。']]]},
+yasashi:{n:'やさしさの たね',w:'友だちと すごす日に',d:'自分とみんなに、やさしい言葉をおくる',g:HEART,m:[
+ [[0,'{自分|じぶん}に、 {心|こころ}の {中|なか}で {言|い}います。'],[5,'「きょうも、 げんきで いられますように。」']],[[0,'となりの {人|ひと}にも、 おくりましょう。'],[5,'「にこにこ できますように。」']],[[0,'きょうしつの みんなにも。'],[5,'「あんしんして すごせますように。」']]]},
+arigato:{n:'ありがとう さがし',w:'一日のおわりに',d:'小さなうれしいことを思い出す',g:'<path d="M0-38L11-13L38-10L18 8L24 35L0 21L-24 35L-18 8L-38-10L-11-13Z" fill="#f2b632"/>',m:[
+ [[0,'きょう、 うれしかったことを さがします。'],[5,'ちいさな ことで いいですよ。']],[[0,'たすけてくれた {人|ひと}は、 いたかな。']],[[0,'{心|こころ}の {中|なか}で、 「ありがとう」と {言|い}ってみましょう。']]]}
+};
+const MENUS=Object.keys(MENU),MID=Object.fromEntries(MENUS.map(k=>[k,MENU[k].m]));
+const edge=len=>len<60?[8,12]:[14,16];
+/* 4列目 true は文字だけ（長いときに声がしつこくならないように） */
+function script(menu,len,auto){
+ const[m0,m1]=edge(len),n=(len-m0-m1)/10,c=[[0,auto?`あと ${LEAD.find(l=>l[0]===S.lead)[2]}で {授業|じゅぎょう}です。`:'しずかな {時間|じかん}を はじめましょう。']];
+ if(len<60)c.push([3.8,'{目|め}を とじて、 らくに すわりましょう。']);
+ else c.push([4.5,'せなかを そっと のばして、 らくに すわりましょう。'],[8.5,MENU[menu].t||'{目|め}を とじてみましょう。 {下|した}を {見|み}ていても いいですよ。']);
+ for(let i=0;i<n;i++){const L=MID[menu].length;if(MENU[menu].b||i<L||i%2===0)MID[menu][i%L].forEach(([t,s])=>c.push([m0+i*10+t,s,,i>=L&&i%6>0]))}
+ c.push([len-m1,'いつもの いきに もどしましょう。']);if(len>=60)c.push([len-11.5,'みずうみに、 だれか {来|き}たみたい。']);
+ c.push([len-7,'ゆっくり、 {目|め}を あけましょう。','show'],[len,auto&&len===S.lead?'さあ、 {授業|じゅぎょう}を はじめましょう。':'しずかな {時間|じかん}は おわりです。','end']);
+ return c}
+
+/* ---------- 進行 ---------- */
+let ses=null,lastUI='',skipped=new Set(),ran=new Set();
+function start(end,auto){
+ unlock_ui();$('book').close();$('menus').close();
+ const len=runLen(),mix=MENUS.filter(k=>!S.skip.includes(k)),menu=S.menu==='auto'?(mix.length?mix:MENUS)[S.runs%(mix.length||12)]:S.menu,un=AN.filter(a=>!S.book[a.id]),pool=un.length?un:AN;
+ ses={end,len,menu,auto,cues:script(menu,len,auto),i:0,edge:edge(len),an:pool[Math.random()*pool.length|0],neu:!!un.length,done:false};
+ document.body.classList.add('sess');$('guest').innerHTML=ses.an.svg;$('guest').className='';$('msg').textContent='';$('sub').textContent=MENU[menu].n;
+ for(const i of['on','go','skip','done'])$(i).hidden=true;$('stop').hidden=false;
+ if(end-now()>len*1000-3000)bell();
+}
+function unlock_ui(){if(ac?.state==='suspended')ac.resume()}
+function finish(){
+ const a=ses.an;ses.done=true;S.runs++;S.book[a.id]=(S.book[a.id]||0)+1;save();bell(659);
+ $('stop').hidden=true;$('done').hidden=false;
+ $('sub').textContent=`${ses.neu?'はじめて来た':'また来てくれた'}「${a.n}」　${a.d.replace(/ /g,'')}`;
+}
+function stopSes(){ses=null;lastUI='';hush();document.body.classList.remove('sess');$('guest').className='';$('word').textContent='';$('stop').hidden=$('done').hidden=true;$('go').hidden=false;$('on').hidden=!!ac}
+const at=(t,d)=>{const[h,m]=t.split(':');return new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h,+m).getTime()};
+function current(n){const d=new Date(n);return S.days.includes(d.getDay())&&S.rows.find(r=>r.on&&r.t&&r.e&&at(r.t,d)<=n&&n<at(r.e,d))||null}
+function upcoming(n){const d=new Date(n);if(!S.days.includes(d.getDay()))return null;return S.rows.filter(r=>r.on&&r.t).map(r=>({n:r.n,t:r.t,e:r.e,at:at(r.t,d),end:r.e?at(r.e,d):0})).filter(r=>r.at>n&&!skipped.has(r.at)).sort((a,b)=>a.at-b.at)[0]||null}
+function tick(){
+ music();
+ const n=now(),d=new Date(n);
+ $('time').textContent=d.getHours()+':'+p2(d.getMinutes());
+ if(ses){
+  const t=ses.len-(ses.end-n)/1000;
+  $('ttl').textContent=d.getHours()+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
+  while(ses.i<ses.cues.length&&t>=ses.cues[ses.i][0]){
+   const[ct,s,ev,mute]=ses.cues[ses.i++];
+   if(ses.i<ses.cues.length&&t>=ses.cues[ses.i][0]){if(ev==='show')$('guest').className='in';continue}
+   $('msg').innerHTML=show(s);if(t-ct<2.5&&!mute)say(s);
+   if(ev)$('guest').className='in';if(ev==='end')finish();
+  }
+  if(ses.done&&t>ses.len+30)stopSes();
+  return}
+ $('ttl').textContent='1分前のみずうみ';
+ const u=upcoming(n),left=u?Math.ceil((u.at-n)/1000):0;
+ if(u&&!$('set').open&&!$('rec').open){const el=S.lead-(u.at-n)/1000;if(el>=0&&el<8&&!ran.has(u.at)){ran.add(u.at);start(u.at-(S.lead-runLen())*1000,true);return tick()}}
+ const off=!S.days.includes(d.getDay());
+ const c=current(n),cl=c?Math.ceil((at(c.e,d)-n)/1000):0,nz0=t=>t.replace(/^0/,'');
+ const key=[u?.at,u?.n,u?.t,left,off,S.kana,c?.n,cl].join();if(key===lastUI)return;lastUI=key;
+ $('next').textContent='';
+ if(c){const b=document.createElement('b');b.textContent=c.n;$('next').append('いまは',b,nz0(c.e)+' まで')}
+ else if(u){const b=document.createElement('b');b.textContent=u.n;$('next').append('つぎは',b,u.t.replace(/^0/,'')+' から')}
+ else $('next').textContent=off?'きょうは 自動では はじまりません':'きょうの授業は おわりです';
+ const L=c?cl:left,h=L/3600|0,m=(L%3600)/60|0;
+ $('msg').textContent=!u&&!c?'':L<=600?`あと ${m?m+'分 ':''}${p2(L%60)}秒`:`あと ${h?h+'時間 ':''}${m}分`;
+ $('sub').textContent=c?(u?`つぎは ${u.n}　${nz0(u.t)} から`:'きょう さいごの 時間です'):!u?'「いますぐ はじめる」で いつでも できます':ran.has(u.at)?'じゅぎょうまで しずかに まちましょう':left<=S.lead+180?'つくえの じゅんびを して せきに つこう':'';
+ $('skip').hidden=!u||ran.has(u.at);
+}
+setInterval(tick,200);
+
+/* ---------- 景色 ---------- */
+const cv=$('scene'),g=cv.getContext('2d');let W,H,sx,sy,sr,deep=0,rough=.45,puff=.5;
+function size(){const q=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);const r=$('sun').getBoundingClientRect();sx=r.x+r.width/2;sy=r.y+r.height/2;sr=r.width*.43}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,k)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`},ease=x=>x*x*(3-2*x);
+const grad=(y0,y1,a,b)=>{const l=g.createLinearGradient(0,y0,0,y1);l.addColorStop(0,a);l.addColorStop(1,b);return l};
+function hill(y,h,f,o,c){g.fillStyle=c;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W+12;x+=12)g.lineTo(x,y-h*(.55+.3*Math.sin(x/W*f+o)+.15*Math.sin(x/W*f*2.3+o*2)));g.lineTo(W+12,y);g.fill()}
+let last=0,glyph='';
+function frame(ms){
+ requestAnimationFrame(frame);if(ms-last<30)return;const dt=Math.min(.1,(ms-last)/1000);last=ms;
+ const n=now(),d=new Date(n),T=R.matches?0:ms/1000;let want=0,rw=.45,b=.5,wd='',vol=0,pr=0,gk='',dot=null;
+ if(ses){
+  const t=ses.len-(ses.end-n)/1000,m0=ses.edge[0],m1=ses.len-ses.edge[1];pr=Math.max(0,Math.min(1,t/ses.len));
+  want=t<ses.len-7?1:0;rw=t<ses.len?1-Math.min(1,Math.max(0,t-4)/(ses.len-14)):.02;
+  if(t>=m0&&t<m1){const p=(t-m0)%10;b=p<4?ease(p/4):1-ease((p-4)/6);const L=MID[ses.menu],k=(t-m0)/10|0;gk=ses.menu==='hana'?(p<4?'hana':'candle'):ses.menu==='iki'?'':ses.menu;if(MENU[ses.menu].b)wd=p<4?'すって':'はいて';if(gk==='yubi'){const i=k%5,q=p<4?b:1-b,x=FX[i]+(p<4?-FW:FW),y=p<4?FB+(FY[i]-FW-FB)*b:FB+(FY[i]-FW-FB)*b;dot=[x,y]}}
+  else b=t<m0?.5*(1-ease(Math.min(1,Math.max(0,t-m0+6)/6))):.5*ease(Math.min(1,Math.max(0,(t-m1)/6)));
+  vol=ses.done||ses.menu==='oto'&&t>=m0&&t<m1?0:1;
+ }
+ deep+=(want-deep)*Math.min(1,dt*.9);rough+=(rw-rough)*Math.min(1,dt*2);puff=b;
+ if(nz){const pv=preview>ac.currentTime;mg.gain.setTargetAtTime(2.5*(pv?1:vol*(talking()?.5:1)),ac.currentTime,.7);if(S.music!=='wave')vol=0;else vol=pv?.25:vol*(.06+.3*b);nz.gain.setTargetAtTime(vol,ac.currentTime,.25);lp.frequency.setTargetAtTime(300+700*b,ac.currentTime,.3)}
+ if($('word').textContent!==wd)$('word').textContent=wd;
+ if(gk!==glyph){glyph=gk;$('gly').innerHTML=gk==='candle'?CANDLE:gk?MENU[gk].g+(gk==='yubi'?'<circle id="fd" r="6" fill="#d9532f" stroke="#fff" stroke-width="2"/>':''):'';$('gly').setAttribute('transform',gk==='hana'||gk==='candle'||gk==='yubi'?'translate(0 -18) scale(.95)':'scale(1.2)');$('word').className=gk?'low':''}
+ if(dot){$('fd').setAttribute('cx',dot[0]);$('fd').setAttribute('cy',dot[1])}
+ $('disc').setAttribute('transform',`scale(${ses&&!R.matches?.74+.3*b:1})`);
+ $('glow').setAttribute('r',ses&&!R.matches?82+28*b:97);$('ring').setAttribute('stroke-dasharray',pr*100+' 100');$('ring').style.opacity=ses&&!ses.done?.8:0;
+ const s=d.getSeconds(),mi=d.getMinutes();$('sh').setAttribute('transform',`rotate(${s*6})`);$('mh').setAttribute('transform',`rotate(${mi*6+s*.1})`);$('hh').setAttribute('transform',`rotate(${d.getHours()*30+mi*.5})`);
+ /* 空・山・水 */
+ const Y=H*.6,k=deep;
+ g.fillStyle=grad(0,Y,mix('#f3a983','#0f4049',k),mix('#fde3bd','#2f7a7d',k));g.fillRect(0,0,W,Y+1);
+ const hh=H*.07;
+ hill(Y+1,hh*1.7,7,1,mix('#a9c4b4','#2a6b6f',k));hill(Y+1,hh*1.15,9,3.2,mix('#6fa39a','#205a60',k));hill(Y+1,hh*.7,13,5,mix('#3f7f7d','#184c53',k));
+ g.fillStyle=grad(Y,H,mix('#3a8388','#1c5a62',k),mix('#174f58','#0b323a',k));g.fillRect(0,Y,W,H-Y);
+ /* 太陽の映りこみ：波が静まるほど丸くはっきり */
+ const wh=H-Y,rh=Math.min(wh*.42,sr*1.5),rr=sr*(ses?.74+.3*b:1)*.86,N=22;
+ for(let i=0;i<N;i++){const f=(i+.5)/N,y=Y+f*rh,w=rr*Math.sqrt(1-(f*2-1)**2),j=rough*sr*.5*Math.sin(i*1.9+T*2.1)*(.3+f);g.globalAlpha=(.5-.38*f)*(1-rough*.35);g.fillStyle='#fff0cc';g.fillRect(sx-w+j,y-rh/N/2,w*2,rh/N*(1.02-rough*.45))}
+ g.globalAlpha=1;g.lineCap='round';
+ for(let i=0;i<16;i++){const f=i/16,y=Y+6+f*f*wh,A=rough*(2+f*13);g.strokeStyle=`rgba(255,255,255,${.07+.17*rough*(1-f*.5)})`;g.lineWidth=1+f*2;g.beginPath();const L=60+f*190;for(let x=-10;x<=W+14;x+=14){const yy=y+A*Math.sin(x/L*6.28+T*(.9+f)+i*2.4);x<0?g.moveTo(x,yy):g.lineTo(x,yy)}g.stroke()}
+ /* 静かになると広がる輪 */
+ if(ses&&!R.matches&&rough<.55)for(let i=0;i<3;i++){const q=((T/7+i/3)%1);g.strokeStyle=`rgba(255,255,255,${(1-q)*.3*(1-rough)})`;g.lineWidth=2;g.beginPath();g.ellipse(sx,Y+wh*.1,q*W*.34,q*wh*.1,0,0,7);g.stroke()}
+ /* 手前のあし */
+ g.strokeStyle=mix('#0f3f45','#07262c',k);
+ for(const[o,dr]of[[0,1],[W,-1]])for(let i=0;i<9;i++){const x=o+dr*(4+i*Math.min(13,W/60)),h=H*(.33-.028*i+.035*(i%3)),sw=Math.sin(T*.6+i)*4*(rough+.15);g.lineWidth=3.5;g.beginPath();g.moveTo(x,H+4);g.quadraticCurveTo(x,H-h*.6,x+dr*h*.12+sw,H-h);g.stroke();if(i%3===1){g.lineWidth=10;g.beginPath();g.moveTo(x+dr*h*.1+sw,H-h*.93);g.lineTo(x+dr*h*.115+sw,H-h*.99);g.stroke()}}
+}
+$('ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return`<text x="${Math.sin(a)*71}" y="${-Math.cos(a)*71}" text-anchor="middle" dominant-baseline="central" font-size="${i%3===2?17:13}" font-weight="900" fill="#123a40">${i+1}</text>`}).join('');
+addEventListener('resize',size);new ResizeObserver(size).observe($('sun'));size();requestAnimationFrame(frame);
+
+/* ---------- ボタン・設定 ---------- */
+$('on').onclick=()=>{unlock();bell();if(S.vm!=='mine')setTimeout(()=>say('じゅんびが できました。'),1500)};
+$('go').onclick=()=>{unlock();start(now()+runLen()*1000,false);tick()};
+$('skip').onclick=()=>{const u=upcoming(now());if(u)skipped.add(u.at);lastUI='';tick()};
+$('stop').onclick=()=>{stopSes();tick()};$('done').onclick=()=>{stopSes();tick()};
+$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('bBook').onclick=()=>{const k=AN.filter(a=>S.book[a.id]).length;$('cnt').textContent=k===AN.length?`${AN.length}しゅるい ぜんぶに 会えました。しずかな時間は ${S.runs}回。`:`${AN.length}しゅるい中 ${k}しゅるいに 会えました。みんなが しずかに すごすと、だれかが やって来ます。`;
+ $('bar').firstChild.style.width=k/AN.length*100+'%';
+ $('grid').innerHTML=Object.keys(SP).map(gr=>{const a=AN.filter(x=>x.gr===gr);return`<h3>${gr}（${a.filter(x=>S.book[x.id]).length}／${a.length}）</h3><ul>`+a.map(a=>S.book[a.id]?`<li><span class="pic">${a.svg}</span><b>${a.n}</b>${a.d.replace(/ /g,'')}（${S.book[a.id]}回）</li>`:`<li class="no"><span class="pic">${a.svg.replace(/aria-label="[^"]*"/,'aria-label="まだ会っていない生きもの"')}</span><b>？？？</b></li>`).join('')+'</ul>'}).join('');$('book').showModal()};
+function rows(){$('smp').hidden=!S.sample;const box=$('rows');box.textContent='';S.rows.forEach((r,i)=>{const e=document.createElement('div');e.className='row';
+ e.innerHTML=`<input type="checkbox" id="r${i}on" aria-label="使う"><input type="text" id="r${i}n" maxlength="12" aria-label="名前"><input type="time" class="st" id="r${i}t" aria-label="始まりの時刻"><i>〜</i><input type="time" id="r${i}e" aria-label="終わりの時刻"><button aria-label="この時間を消す">×</button>`;
+ const[c,n,t,,z,x]=e.children;z.value=r.e;z.onchange=()=>{r.e=z.value;S.sample=false;$('smp').hidden=true;save()};c.checked=r.on;n.value=r.n;t.value=r.t;
+ c.onchange=()=>{r.on=c.checked;save()};n.oninput=()=>{r.n=n.value;save()};t.onchange=()=>{const g=gap(r.t,r.e);r.t=t.value;z.value=r.e=plus(r.t,g>0?g:45);S.sample=false;$('smp').hidden=true;save()};x.onclick=()=>{S.rows.splice(i,1);save();rows()};box.append(e)})}
+$('add').onclick=()=>{S.rows.push({n:'朝の活動',t:'08:20',e:'08:35',on:true});save();rows();$('r'+(S.rows.length-1)+'n').focus()};
+$('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="d${d}">${'日月火水木金土'[d]}</label>`).join('');
+for(let d=0;d<7;d++){const e=$('d'+d);e.checked=S.days.includes(d);e.onchange=()=>{S.days=[0,1,2,3,4,5,6].filter(x=>$('d'+x).checked);save()}}
+$('menu').innerHTML='<option value="auto">おまかせ（毎回かわる）</option>'+MENUS.map(k=>`<option value="${k}">${MENU[k].n}</option>`).join('');
+for(const k of['lead','dur','menu','kana','vm','vs','music','vol','off']){const e=$(k),c=e.type==='checkbox';c?e.checked=S[k]:e.value=S[k];
+ e.addEventListener(k==='vol'?'input':'change',()=>{let v=c?e.checked:typeof DEF[k]==='number'?+e.value||0:e.value;if(k==='off')e.value=v=Math.max(-300,Math.min(300,Math.round(v)));S[k]=v;if(k==='vol'&&mst)mst.gain.value=v;if(k==='lead')$('lead1').value=v;if(k==='vm')$('vm1').value=v;if(k==='music'){unlock();if(ac){mOn=false;preview=ac.currentTime+9}music()}save()})}
+$('vm1').value=S.vm;$('vm1').onchange=()=>{S.vm=$('vm').value=$('vm1').value;save();if(S.vm==='off')hush();if(S.vm==='mine')loaded.then(()=>{if(!Object.keys(blobs).length)openRec()})};
+function drawCards(){$('cards').innerHTML=MENUS.map(k=>{const m=MENU[k];return`<div><button data-k="${k}" aria-pressed="${S.menu===k}"><svg viewBox="-56 -56 112 112" aria-hidden="true">${m.g}</svg><span><b>${m.n}</b><i>${m.w}</i><br>${m.d}</span></button><label><input type="checkbox" id="mx-${k}" ${S.skip.includes(k)?'':'checked'}>おまかせに入れる</label></div>`}).join('');$('mgo').textContent=S.menu==='auto'?'いますぐ おまかせで はじめる':`いますぐ「${MENU[S.menu].n}」を はじめる`;$('mauto').hidden=S.menu==='auto'}
+const pick=k=>{S.menu=$('menu').value=k;save();drawCards()};
+$('bMenu').onclick=()=>{drawCards();$('menus').showModal()};$('mauto').onclick=()=>pick('auto');$('mgo').onclick=()=>$('go').click();
+$('cards').onclick=e=>{const b=e.target.closest('button');if(b){pick(b.dataset.k);$('cards').querySelector(`[data-k="${b.dataset.k}"]`).focus()}};
+$('cards').onchange=()=>{S.skip=MENUS.filter(k=>!$('mx-'+k).checked);save()};
+$('lead1').value=S.lead;$('lead1').onchange=()=>{S.lead=+$('lead1').value;$('lead').value=S.lead;lastUI='';save();tick()};
+$('bSet').onclick=()=>{rows();$('set').showModal()};$('set').onclose=()=>{preview=0;lastUI='';tick()};
+$('try').onclick=async()=>{unlock();softOff=0;bell();if(ac)preview=ac.currentTime+14;const N=$('vnote'),a=MID.iki[0],wait=x=>new Promise(r=>setTimeout(r,x));N.textContent='ためしています…';await wait(1200);await decodeAll();
+ if(S.vm==='off')return N.textContent='声なし・音楽だけの設定です。';
+ if(S.vm==='mine'){say(a[0][1]);await wait(4500);say(a[1][1]);return N.textContent=bufs[plain(a[0][1])]?'録音した声を流しました。':'「鼻から、すーっとすって。」がまだ録音されていません。'}
+ const t0=Date.now(),soft=S.vm==='soft'&&tts,q=await say(a[0][1]);if(q==='replaced')return;
+ if(soft&&q==='ok'){await wait(500);const z=await say(a[1][1]);if(z==='ok')N.textContent='やさしい声を最後まで流せました。聞こえないときは、端末の音量や消音を確かめてください。';return}
+ if(!soft){await wait(4500);say(a[1][1])}
+ const v=jaVoice();N.textContent=(S.vm==='soft'?(soft?`やさしい声が流せませんでした（理由：${q}）。`:'この場所では「やさしい声」が使えません。'):'')+(v?`端末の声（${v.name}）で読みます。`:'この端末には日本語の声も見つかりません。先生の声の録音をおすすめします。')};
+/* ---------- 先生の声の録音 ---------- */
+let mr=null,noMic=false;
+function phrases(){const g=[['はじめと終わり',[...script('iki',S.dur&&S.dur<60||S.lead<60?30:60,true)].filter(c=>!MID.iki.flat().some(m=>m[1]===c[1])).map(c=>c[1])]];g[0][1].push('しずかな {時間|じかん}を はじめましょう。','しずかな {時間|じかん}は おわりです。');
+ for(const k of MENUS)g.push([MENU[k].n,[...(MENU[k].t?[MENU[k].t]:[]),...MID[k].flat().map(m=>m[1])]]);return g.map(([n,a])=>[n,[...new Set(a)]])}
+function drawRec(){$('recs').innerHTML=phrases().map(([n,a])=>`<h3>${n}（${a.filter(s=>blobs[plain(s)]).length}／${a.length}）</h3>`+a.map(s=>{const k=plain(s);return`<li data-k="${k}"><span>${show(s)}</span>${noMic?'<label>音声ファイル<input type="file" accept="audio/*" aria-label="音声ファイルを選ぶ"></label>':`<button data-a="rec">${blobs[k]?'録り直す':'録音'}</button>`}${blobs[k]?'<button data-a="play">聞く</button><button data-a="del">消す</button>':''}</li>`}).join('')).join('')}
+async function openRec(){unlock();await decodeAll();if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)noMic=true;drawRec();if(!$('rec').open)$('rec').showModal()}
+$('bRec').onclick=openRec;
+async function keep(k,b){blobs[k]=b;delete bufs[k];if(await decode(k)===false){delete blobs[k];$('rmsg').textContent='この音声は読みこめませんでした。';return drawRec()}try{await store('readwrite',o=>o.put(b,k));$('rmsg').textContent='保存しました。'}catch{$('rmsg').textContent='このブラウザには保存できません。画面を閉じると消えます。'}drawRec()}
+$('recs').onchange=e=>{const f=e.target.files?.[0];if(f)keep(e.target.closest('li').dataset.k,f)};
+$('recs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('li').dataset.k,a=b.dataset.a;
+ if(a==='play'){hush();if(bufs[k])playBuf(bufs[k]);return}
+ if(a==='del'){delete blobs[k];delete bufs[k];try{await store('readwrite',o=>o.delete(k))}catch{}return drawRec()}
+ if(mr){if(mr.state==='recording')mr.stop();return}
+ mr={state:'wait'};hush();preview=0;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}}),m=new MediaRecorder(st),ch=[];mr=m;m.ondataavailable=x=>ch.push(x.data);
+  m.onstop=()=>{st.getTracks().forEach(t=>t.stop());mr=null;keep(k,new Blob(ch,{type:m.mimeType}))};m.start();b.textContent='■ 止める';b.className='live';$('rmsg').textContent='録音中です。読み終わったら「止める」を押します。';setTimeout(()=>m.state==='recording'&&m.stop(),15000)}
+ catch(x){mr=null;noMic=true;$('rmsg').textContent='マイクが使えませんでした。許可した直後に画面が読み直された場合は、もう一度開いてください。スマホなどで録音した音声ファイルも選べます。';drawRec()}};
+$('rec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();if(Object.keys(blobs).length&&S.vm!=='mine'&&S.vm!=='off'){S.vm='mine';$('vm').value=$('vm1').value='mine';save()}});
+let sure=0;$('rst').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('rst').textContent='ずかんを最初にもどす'},4000);$('rst').textContent='もう一度押すと消えます';return}clearTimeout(sure);sure=0;S.book={};S.runs=0;save();$('rst').textContent='最初にもどしました'};
+tick();
+}
+</script>
+</body>
+</html>
